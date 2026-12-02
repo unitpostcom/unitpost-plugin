@@ -60,7 +60,7 @@ Your client asks before any send tool runs.
   (`.mcp.json` for Claude Code, `mcp.json` in the Agent Plugins format)
 - `skills/unitpost/SKILL.md` — when to use Unitpost and the send-safety rules
 - `plugin.json` (Agent Plugins), `.claude-plugin/`, `.cursor-plugin/`, `gemini-extension.json` — manifests
-- `assets/` — logo
+- `assets/` — logo; `.claude-plugin/icon.png` — the same logo, for the Claude directory listing
 
 ## Auth and safety
 
@@ -69,6 +69,31 @@ workspace and approve the scopes. No credentials are stored in this plugin.
 Send tools are marked destructive, so your client asks before anything goes
 out. Email sends need a verified domain; SMS is on paid plans and enforces
 recipient consent and STOP opt-out.
+
+## Packages the skill mentions
+
+The plugin installs nothing and runs no downloaded code: it is the remote MCP
+server plus a skill. The skill shows code that uses Unitpost's SDKs and CLI,
+which you add yourself if you want them. Each one, with its source:
+
+| Package | Registry | Source |
+| --- | --- | --- |
+| CLI `unitpost-cli` | npm | https://github.com/unitpostcom/unitpost-cli |
+| CLI `unitpost` (standalone binary) | Homebrew tap `unitpostcom/tap` | https://github.com/unitpostcom/homebrew-tap |
+| Node.js SDK `unitpost` | npm | https://www.npmjs.com/package/unitpost |
+| Python SDK `unitpost` | PyPI | https://pypi.org/project/unitpost |
+| Ruby SDK `unitpost` | RubyGems | https://rubygems.org/gems/unitpost |
+| PHP SDK `unitpost/unitpost` | Packagist | https://github.com/unitpostcom/unitpost-php |
+| Laravel `unitpost/laravel` | Packagist | https://github.com/unitpostcom/unitpost-laravel |
+| Go SDK `github.com/unitpostcom/unitpost-go` | Go modules | https://github.com/unitpostcom/unitpost-go |
+| Java SDK `com.unitpost:unitpost` | Maven Central | https://central.sonatype.com/artifact/com.unitpost/unitpost |
+| Rust SDK `unitpost` | crates.io | https://crates.io/crates/unitpost |
+| .NET SDK `Unitpost` | NuGet | https://www.nuget.org/packages/Unitpost |
+| Email components `@unitpost/email` | npm | https://github.com/unitpostcom/email |
+
+Pin the version you install. The CLI's install scripts on
+https://www.unitpost.com/docs/cli check the download's SHA-256 before they
+install it.
 
 ## Network endpoints called
 
