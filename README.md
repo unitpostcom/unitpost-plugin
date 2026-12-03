@@ -60,7 +60,7 @@ Your client asks before any send tool runs.
   (`.mcp.json` for Claude Code, `mcp.json` in the Agent Plugins format)
 - `skills/unitpost/SKILL.md` — when to use Unitpost and the send-safety rules
 - `plugin.json` (Agent Plugins), `.claude-plugin/`, `.cursor-plugin/`, `gemini-extension.json` — manifests
-- `assets/` — logo; `.claude-plugin/icon.png` — the same logo, for the Claude directory listing
+- `assets/` — the Unitpost logo; a copy in `.claude-plugin/` is the Claude directory listing icon
 
 ## Auth and safety
 
