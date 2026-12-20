@@ -104,34 +104,21 @@ is `unitpost/laravel`, Go is `github.com/unitpostcom/unitpost-go`, Java is
 `com.unitpost:unitpost`, Rust is `unitpost` on crates.io, .NET is `Unitpost` on
 NuGet. Every method mirrors an operation, e.g. `unitpost.email.send(...)`.
 
-```bash
-# Node.js
-npm install unitpost
-# Python
-pip install unitpost
-# Ruby
-gem install unitpost
-# PHP
-composer require unitpost/unitpost
-# Laravel
-composer require unitpost/laravel
-# Go
-go get github.com/unitpostcom/unitpost-go
-# Java — Maven: com.unitpost:unitpost
-# Rust
-cargo add unitpost
-# .NET
-dotnet add package Unitpost
-```
+| SDK | Install | Client (reads `UNITPOST_API_KEY`) | Send |
+|---|---|---|---|
+| Node.js | `npm install unitpost` | `new Unitpost()` from `"unitpost"` | `const { data, error } = await unitpost.email.send({ … })` |
+| Python | `pip install unitpost` | `Unitpost()` from `unitpost` | `unitpost.email.send({ … }).data["id"]` |
+| Ruby | `gem install unitpost` | `Unitpost::Client.new` | `unitpost.email.send({ … }).data["id"]` |
+| PHP | `composer require unitpost/unitpost` | `new Unitpost\Client()` | `$unitpost->email->send([ … ])->data["id"]` |
+| Laravel | `composer require unitpost/laravel` | the `Unitpost\Laravel\Facades\Unitpost` facade | `Unitpost::email()->send([ … ])` |
+| Go | `go get github.com/unitpostcom/unitpost-go` | `client := unitpost.New()` | `data, err := client.Email.Send(ctx, map[string]any{ … })` |
+| Java | Maven `com.unitpost:unitpost` | `new com.unitpost.Unitpost()` | `unitpost.email.send(java.util.Map.of(…))` |
+| Rust | `cargo add unitpost` | `unitpost::Unitpost::new()` | `unitpost.email().send(serde_json::json!({ … })).await` |
+| .NET | `dotnet add package Unitpost` | `new UnitpostClient()` (`using Unitpost;`) | `await unitpost.Email.Send(new { … })` |
 
-Sending an email with each SDK (reads `UNITPOST_API_KEY` from the env):
+The body is the same in every language (Node.js shown):
 
 ```ts
-// Node.js / TypeScript
-import { Unitpost } from "unitpost";
-
-const unitpost = new Unitpost(); // reads UNITPOST_API_KEY
-
 const { data, error } = await unitpost.email.send({
   from: "you@yourdomain.com",
   to: "customer@example.com",
@@ -140,126 +127,6 @@ const { data, error } = await unitpost.email.send({
 });
 if (error) throw error;
 console.log(data.id);
-```
-
-```python
-# Python
-from unitpost import Unitpost
-
-unitpost = Unitpost()  # reads UNITPOST_API_KEY
-
-result = unitpost.email.send({
-    "from": "you@yourdomain.com",
-    "to": "customer@example.com",
-    "subject": "Welcome to Acme",
-    "html": "<h1>Hello</h1>",
-})
-print(result.data["id"])
-```
-
-```ruby
-# Ruby
-require "unitpost"
-
-unitpost = Unitpost::Client.new # reads UNITPOST_API_KEY
-
-result = unitpost.email.send({
-  from: "you@yourdomain.com",
-  to: "customer@example.com",
-  subject: "Welcome to Acme",
-  html: "<h1>Hello</h1>",
-})
-puts result.data["id"]
-```
-
-```php
-// PHP
-require 'vendor/autoload.php';
-
-use Unitpost\Client;
-
-$unitpost = new Client(); // reads UNITPOST_API_KEY
-
-$result = $unitpost->email->send([
-    "from" => "you@yourdomain.com",
-    "to" => "customer@example.com",
-    "subject" => "Welcome to Acme",
-    "html" => "<h1>Hello</h1>",
-]);
-echo $result->data["id"];
-```
-
-```php
-// Laravel
-use Unitpost\Laravel\Facades\Unitpost;
-
-$result = Unitpost::email()->send([
-    "from" => "you@yourdomain.com",
-    "to" => "customer@example.com",
-    "subject" => "Welcome to Acme",
-    "html" => "<h1>Hello</h1>",
-]);
-echo $result->data["id"];
-```
-
-```go
-// Go
-import (
-    "context"
-    "github.com/unitpostcom/unitpost-go"
-)
-
-client := unitpost.New() // reads UNITPOST_API_KEY
-
-data, err := client.Email.Send(ctx, map[string]any{
-	"from":    "you@yourdomain.com",
-	"to":      "customer@example.com",
-	"subject": "Welcome to Acme",
-	"html":    "<h1>Hello</h1>",
-})
-```
-
-```java
-// Java
-import com.unitpost.Unitpost;
-
-var unitpost = new Unitpost(); // reads UNITPOST_API_KEY
-
-var result = unitpost.email.send(java.util.Map.of(
-    "from", "you@yourdomain.com",
-    "to", "customer@example.com",
-    "subject", "Welcome to Acme",
-    "html", "<h1>Hello</h1>"
-));
-```
-
-```rust
-// Rust
-use unitpost::Unitpost;
-
-let unitpost = Unitpost::new(); // reads UNITPOST_API_KEY
-
-let result = unitpost.email().send(serde_json::json!({
-    "from": "you@yourdomain.com",
-    "to": "customer@example.com",
-    "subject": "Welcome to Acme",
-    "html": "<h1>Hello</h1>"
-})).await;
-```
-
-```csharp
-// .NET
-using Unitpost;
-
-var unitpost = new UnitpostClient(); // reads UNITPOST_API_KEY
-
-var result = await unitpost.Email.Send(new
-{
-    from = "you@yourdomain.com",
-    to = "customer@example.com",
-    subject = "Welcome to Acme",
-    html = "<h1>Hello</h1>",
-});
 ```
 
 The same shape works for the other resources (`unitpost.contacts.create`,
@@ -276,7 +143,7 @@ and when you want to **show the user a command they can re-run themselves**.
 The user installs the CLI themselves, as a one-time step (this plugin's README names the package and its source). Don't install, upgrade or fetch it for them. When `unitpost` isn't on the PATH, use this plugin's MCP tools instead, or point the user to the README. Keep it current through the user: when the CLI prints "A new version of the Unitpost CLI is available" (its own daily check, on stderr), give the user that notice's exact update command to run.
 
 ```bash
-unitpost login                   # browser OAuth (same AS as MCP), every permission the CLI uses
+unitpost login                   # browser OAuth (same AS as MCP), the CLI's default permissions
 unitpost login --key pk_live_…   # or store an API key instead
 unitpost whoami                  # which credential is in use, what it can do, what it lacks
 ```
@@ -297,8 +164,7 @@ unitpost contacts create --email customer@example.com --first-name Ada
 unitpost email domains verify dom_123
 ```
 
-**See [Driving the CLI](#driving-the-cli) below** for the full command map,
-the convenience flags, scripting/CI rules, exit codes, and profiles.
+**See [Driving the CLI](#driving-the-cli) below** for the naming rule, the convenience flags, scripting/CI rules, exit codes, and profiles.
 
 ### Option E — SMTP relay (when the app can only speak SMTP)
 
@@ -680,7 +546,8 @@ https://www.unitpost.com/docs/email#tpl-operators.
   conditions work but there's no list to loop over. An automation email step:
   what its mappings pass, and a mapping can pass a whole list or object
   (`{ "items": "event.data.line_items" }`). SMTP and sends without a template
-  have no logic.
+  have no logic. SMS templates fill plain `{{name}}` only: a tag or filter is refused (422).
+- **Walkthrough:** https://www.unitpost.com/docs/dynamic-templates.
 
 ### Copies, history and category
 
@@ -1057,7 +924,8 @@ recent campaigns (`email_campaigns_list`), and, with the `domains` toolset,
      `variable_fallbacks` default, or the send is refused;
    - one without it is optional: a default only fills the `missing_count`
      blanks (never a contact's own value), or drop those contacts with
-     `excluded_contact_ids`;
+     `excluded_contact_ids` (up to 10,000 a campaign; more is a 422 that
+     saved nothing, so for more, narrow the segment instead);
    - `NO_TOPIC` in `warnings[]`: suggest a `topic_id`;
    - `SCHEDULE_PASSED`: the saved time has passed, so Send would send now.
 4. `email_campaigns_validate` again until `can_send` is true. **Show the user
@@ -1154,7 +1022,7 @@ channel, with the same scopes (`templates:*`, `topics:*`): `sms_templates_list`
 `sms_topics_delete` (`/sms/topics`, ids `top_`), and `sms_topics_opt_out`
 opts many contacts out of an SMS topic as a job, like `email_topics_opt_out`
 (no bulk opt-in). An SMS template is a
-plain-text `body` with `{{variables}}`, created as a `draft`; only `published`
+plain-text `body` with `{{variables}}` (no tags or filters), created as a `draft`; only `published`
 templates can be sent by an SMS campaign, and publishing needs a non-blank
 `body` (`422` otherwise). Topics carry `channel` (`"email"` or `"sms"`), also
 on a contact's topic subscriptions. SMS topics are separate from email
@@ -1240,73 +1108,49 @@ it's used: `sms_brand_documents_create` (`kind` + `file_id`; the documents Sende
 `opt_in_evidence_file_id` on a `toll_free_number` quote, `opt_in_screenshot_file_id` on a `ten_dlc_campaign` quote.
 Files expire after 24 hours; what used one keeps its copy.
 
-**Carrier send-backs.** When carriers send something back, its `feedback` says what. Fix it on the brand
-(`sms_brands_update`) or the messaging program (`sms_messaging_programs_update`), then resubmit, free: a 10DLC campaign
-with `sms_registrations_resubmit`, a toll-free number with `sms_numbers_resubmit` (new evidence as a file when the
-evidence was flagged), a 10DLC brand with a new `ten_dlc_brand_registration` quote. A failed number whose fee is
-already committed comes back free with `sms_registrations_request_number`. Adding a test number and the New number
-wizard stay in the dashboard: tell the user where (SMS, Phone numbers) instead of looking for a way around it.
-A refusal on a quote confirm, a resubmit or a number retry names each value to fix in `error.details[].field`:
-a brand value as `brand.<field>` (`brand.tax_id`: fix it with `sms_brands_update`). On a toll-free number a messaging
-program value reads `messaging_program.<field>`; a 10DLC campaign's keeps the program's own name (`sample_messages`).
-Fix either with `sms_messaging_programs_update`. Match on `code` and `field`; `message` is for people.
+**Carrier send-backs.** When carriers send something back, its `feedback` says
+what. Fix it on the brand (`sms_brands_update`) or the messaging program
+(`sms_messaging_programs_update`), then resubmit, free
+(`sms_registrations_resubmit`, `sms_numbers_resubmit`). A refusal names each
+value to fix in `error.details[].field`; match on `code` and `field`.
 
-**Giving things up** (ADR-0160; none can be undone, so ask the user first and name what goes). `sms_numbers_release`
-releases a number or one country of a Sender ID: it stops sending at once and its monthly fee ends. A 409
-`sender_release_blocked` lists scheduled campaigns and queued texts on it; release with `force: true` only once the
-user agrees they fail. An automation that uses the number (`resource_in_use`) has to be edited off it first.
-`sms_registrations_remove` takes down a 10DLC setup that has no number (releasing a 10DLC number takes its setup with it).
-A release takes a few minutes at the carrier: until then a replace or remove answers 409 `sms_release_pending`; retry later.
-`sms_registrations_replace` archives an approved brand registration so the brand can be corrected
-(`sms_brands_update`) and registered again (a `ten_dlc_brand_registration` quote); its 409 lists the numbers and setups
-to release and remove first. Read the result back with `sms_numbers_get` / `sms_registrations_get`.
+**Giving things up** (`sms_numbers_release`, `sms_registrations_remove`,
+`sms_registrations_replace`): none can be undone, so ask the user first and
+name what goes. Pass `force: true` on a release only once the user agrees that
+the scheduled campaigns and queued texts its 409 lists will fail.
 
-**Buying carrier resources** (registering a brand with US carriers or resubmitting one they sent back, vetting a
-brand, a 10DLC campaign from a messaging program with its number, the number of an approved campaign, a Canadian local
-number) is two calls, and the user approves the price in between:
+**Buying carrier resources** (a brand registration or vetting, a 10DLC
+campaign, a number, a toll-free or Canadian number) is two calls, and the user
+approves the price in between:
 
-1. `sms_quotes_create` (`POST /sms/quotes`, `sms:manage`) prices it and charges nothing. It returns `due_now_cents`
-   (taken from the plan's allowance at the confirm), `monthly_cents` (from when the number leases or carriers approve
-   the campaign), the line items, `expires_at` (10 minutes) and a single-use `confirm_token`.
-2. Show the user what is bought and both prices, in dollars, and ask. Only after a clear yes, call
-   `sms_quotes_confirm` (`POST /sms/quotes/{id}/confirm`) with the `confirm_token` and an `idempotency_key`; reuse
-   the same key if you retry, so it can't buy twice. Never confirm a quote the user hasn't seen.
+1. `sms_quotes_create` prices it and charges nothing: `due_now_cents`,
+   `monthly_cents`, the line items, `expires_at` (10 minutes) and a
+   single-use `confirm_token`.
+2. Show the user what is bought and both prices, in dollars, and ask. Only
+   after a clear yes, call `sms_quotes_confirm` with the `confirm_token` and
+   an `idempotency_key`; reuse the key if you retry. Never confirm a quote the
+   user hasn't seen.
 
-The confirm needs `sms:purchase`, which no key preset includes: a member who holds it ticks it on the key or the app.
-It also counts against the workspace's monthly cap for SMS purchases by API: a workspace that pays for its own paid
-plan usually starts with a $75 cap (not when a key or app of it already held `sms:purchase`; one its organization pays
-for follows the organization Owner's rules); read the cap and what's left this month with `spend_caps_get`. With no cap set every API purchase is
-refused (403 `api_spend_cap_not_set`), and one past it is 403 `api_spend_cap_exceeded`. Never set or raise a spend
-cap to get past either: tell the user the cap and what's left, and that the workspace owner can raise it (Settings →
-Billing → SMS purchases by API, or `spend_caps_update` with a key the owner gave `spend_caps:write`). Call
-`spend_caps_update` only when the user asks, with the amount they name. Never ask them for a card or try another
-way. A 409
-`price_changed` or `quote_stale` means the price or what it buys changed (a brand or program edited): quote again and
-show the new price. A 409 `quote_already_used` or `quote_expired` means quote again. A carrier rejection charges
-nothing. A `502` means the carrier didn't answer, so the outcome is unknown: the quote reads `pending` until the billing
-ledger settles it to `ordered` or `failed`. Read it later (`sms_quotes_get`); never confirm it again, and don't quote
-the same purchase meanwhile (a 409 `conflict` names the order still in flight). Every API purchase emails the workspace owner and shows in the activity log
-under the key's name. A toll-free number is a quote too: `toll_free_number` with `messaging_program_id` and
-`opt_in_evidence_file_id` (the screenshot of where people agree to the texts).
+The confirm needs `sms:purchase` and counts against the workspace's monthly
+cap for SMS purchases by API (`spend_caps_get`). Never set or raise a spend
+cap to get past `api_spend_cap_not_set` or `api_spend_cap_exceeded`: tell the
+user the cap and what's left, and that the workspace owner can raise it. Call
+`spend_caps_update` only when the user asks, with the amount they name, and
+never ask them for a card. On `price_changed`, `quote_stale`,
+`quote_already_used` or `quote_expired`, quote again and show the new price.
+A `502` leaves the outcome unknown: read the quote later (`sms_quotes_get`),
+never confirm it again, and don't quote the same purchase meanwhile.
 
-**The SMS account review** (ADR-0187). Unitpost reviews every new SMS account before its first carrier order, usually within one business day.
-Until it's approved, every carrier order but a first 10DLC brand registration answers 409 `sms_review_pending` and
-charges nothing (brand vetting, 10DLC campaigns and numbers, toll-free and Canadian numbers, Sender IDs, and the free
-resubmits). The first `ten_dlc_brand_registration` is charged at the confirm and held: its quote and the brand read
-`pending` until the approval, then it goes to carriers (or the fee comes back if the account is declined). While it's in review, brands and their documents, messaging programs, templates, topics, contacts, consent, test texts and sends from existing senders all work.
-Tell the user, keep building what works, and don't retry, re-quote or confirm in a loop: `usage_get` → `sms_review`
-reads `access` (`not_requested`, `pending`, `approved`, `rejected`), `rejection_reason`, `new_senders_held` and
-`send_cap`, and `error.doc_url` links https://www.unitpost.com/docs/sms/start#sms-start-review. A 403
-`account_under_review` is either a declined account (`details[].code` `sms_access_rejected`; senders it has keep
-working) or one under review that can't add senders (`account_review_hold`): only support changes either. A 429
-`quota_exceeded` with `details[].code` `risk_throttled` is the review's daily send cap, not a plan limit: upgrading
-doesn't raise it, it resets at 00:00 UTC, and a send is never split to get past it. A new SMS account's texts are capped per day until its first ones are reviewed; after a clean review the cap is 1,000 a day for 2 days, then 5,000 a day until day 7, then none. Upgrading doesn't raise it; support can end it early.
-On that ramp (`send_cap.reason` `new_account_ramp`), tell the user how many texts fit today and send the rest the
-next UTC day, or have them ask support to end it early.
+**The SMS account review.** Unitpost reviews every new SMS account before its
+first carrier order, usually within one business day. A 409
+`sms_review_pending`, a 403 `account_under_review` and a 429 `risk_throttled`
+(the review's daily send cap, not a plan limit) come from it: tell the user,
+keep building what works, and don't retry, re-quote or confirm in a loop.
+`usage_get` → `sms_review` says where it stands and what today's `send_cap`
+is; https://www.unitpost.com/docs/sms/start#sms-start-review explains it.
 
-**In the CLI**, a sample of the SMS commands (all of them are in the command
-map under [Driving the CLI](#driving-the-cli), with the shared rules on output,
-exit codes and confirmation):
+**In the CLI**, a sample of the SMS commands
+(`unitpost sms --help` lists them all; [Driving the CLI](#driving-the-cli) has the shared rules on output, exit codes and confirmation):
 
 ```bash
 unitpost sms send --to +14155550123 --body "Your code is 123456"
@@ -1540,80 +1384,28 @@ Ask the person before anything that can send: publishing, resuming, enrolling, r
 - Exactly one trigger. Block ids are short strings you choose. Omit `layout`.
 - Wire every handle of a multi-path block: Wait for event has `event` and `timeout`, If / else has `yes` and `no`, Multi-branch has `b1`..`bN` and `else`. End unused paths in an Exit block. No loops.
 - Durations are ISO 8601 (`PT4H`, `P2D`). A clock time ("10:00 their time", "next Monday at 9") is a Wait until block.
-- To time a step from a date ("3 days before the trial ends", "24 hours before the appointment"), use Wait until with `relativeTo`: `{ "relativeTo": { "path": "contact.trial_ends_at", "offset": "P3D", "direction": "before" }, "timeOfDay": "09:00", "timezone": "contact", "fallbackTimezone": "UTC" }`. `path` is a DATE contact field (`contact.<field>`) or a key of the trigger event (`event.data.<key>`); `timeOfDay` is optional (without it the wait ends at the exact moment).
-- Offsets in days, weeks, months or years keep the local time across daylight saving; hours and minutes are exact (`PT24H` is 24 real hours). A date field holding a day (stored as midnight UTC) means that calendar day in every time zone. In event data a bare `YYYY-MM-DD` is that day too, and a value with a time (`2026-12-05T09:00:00+09:00`, or `…T00:00:00Z`) is that exact instant: send a bare day when you mean a day.
-- A contact date that changes while a run waits re-times the wait (earlier continues sooner, later waits longer, cleared follows the no-date rule). An event's date is fixed when the run starts: send the event again to move it.
-- No usable date (missing, empty, not ISO 8601): `onMissingDate` is `exit` (default, sends nothing more), `continue`, or `branch` (wire the `no_date` handle). Moment already passed when the run gets there, or moved behind by a change: `onPassed` is `continue` (default), `exit`, or `branch` (wire the `passed` handle). A moment later than the run can wait (its `maxRunDuration`, 90 days unless set, or the longest wait) ends the run without sending (`wait_date_too_far`): raise `maxRunDuration` for dates months away. The step's output says which: `steps.<id>.output.date_status` is `on_time`, `passed`, `missing`, `invalid` or `too_far`.
+- To time a step from a date ("3 days before the trial ends"), use Wait until with `relativeTo` (a date contact field or a key of the trigger event, an `offset` and a `direction`). Its exact shape, daylight saving, re-timing when the date changes, and `onMissingDate` / `onPassed` are under "Graph rules" in `unitpost://automations/guide`: read them before you build one.
 - An email's type is its template's (marketing or transactional); don't set `transactional` on the block. To change it, change the template's type with `email_templates_update { category }`, never the block: it changes every send of that template, so check `email_templates_usage` (in the `templates` toolset) and ask first. A `topicId` needs a marketing template; a fixed `to` needs a transactional one.
 - Data paths start with `contact.`, `handle.`, `event.`, `steps.<id>.output.` or `run.`. For the exact paths one block may read, call `automations_catalog` with `automation_id` and `node_id`.
 - `automations_update`: `definition` and `policy` each replace the stored value whole: read the automation first and send it back changed. A policy field left out goes back to its default, so a goal or re-entry you don't resend is dropped; leave `policy` out to keep it. Keep a block's `id` when you change its settings: on a live automation a new id is a removed block for the people waiting on it.
 
 ### Conditions
 
-- Operators: `eq`, `neq`, `contains`, `not_contains`, `starts_with`, `ends_with`, `gt`, `gte`, `lt`, `lte`, `is_set`, `is_not_set`. For dates also `within_last_days`, `more_than_days_ago`, `within_next_days` (value: whole days, 1 to 3,650) and `before_now`, `after_now` (no value).
-- A date is ISO 8601 (`2026-12-01`, read as midnight UTC, or `2026-12-01T09:00:00Z`). A missing or unreadable date matches no date operator: "more than 90 days ago" is false for someone who never opened an email. Windows are rolling (N × 24 hours from now).
-- Segment membership puts the segment id in the field: `{ "field": "contact.segments.seg_…", "operator": "eq", "value": true }` (in it) or `"value": false` (not in it); `contact.segments` with `contains` and the id as the value is not membership (it reads a custom field named segments and matches nobody). Topic subscription: `{ "field": "contact.topics.top_…", "operator": "eq", "value": true }`, for every channel's topics alike (their own choice, else the topic's default). Read the ids first (segments and topics); never invent one.
-- Email engagement, read-only: `contact.email_stats.last_opened_at`, `contact.email_stats.last_clicked_at`, `contact.email_stats.last_sent_at`, `contact.email_stats.first_sent_at`, `contact.email_stats.sent`, `contact.email_stats.delivered`, `contact.email_stats.opened`, `contact.email_stats.clicked`, `contact.email_stats.bounced`, `contact.email_stats.complained`. The dates are empty when it never happened; opens include machine opens, so a click is the stronger signal.
-- A segment or topic a condition names must exist: validate and publish refuse a missing one (pinned to the condition), and deleting or archiving one a live automation uses is refused (`409 resource_in_use`, naming the automation). If one is gone anyway, the automation pauses (`dependency_broken`) and you're emailed.
-- Exit rules (`policy.exitConditions`) are checked before every block, and also as soon as a change to the contact made through the API, the dashboard or an automation arrives (a field update, a segment joined or left, a topic subscribed or unsubscribed): a matching run then ends even mid-wait. A change that sends no event (an import or a migration, a changed field default, engagement, time passing) is judged at the run's next block; a bulk segment or field edit sends one per contact, like a single change. Unsubscribing ends no run by itself: the person stays in, later marketing emails skip and other blocks still run, unless the exit rule has `contact.unsubscribed` eq true (readiness `unsubscribed_stay_in`).
-- Relative dates work in automation conditions only; a segment's own rules refuse them. In a segment, `contact.segments.…` and the like are ordinary custom-field paths. In an automation they mean membership only when the id is a real segment or topic id (`seg_…`, `top_…` or a UUID).
+The operators, dates (a missing one matches no date operator), segment and topic membership, the read-only email engagement fields and exit rules are under "Conditions" in `unitpost://automations/guide`: read them before you write one; validate and publish refuse a segment or topic that doesn't exist.
 
 ### Guards that already apply
 
-- **No loops from its own sends.** An automation never starts from events its own steps caused, such as an open of its own email or its own contact update. A chain of automations that trigger each other stops after 5 hops.
-- **Auto-replies don't start runs.** Automation emails carry `Auto-Submitted: auto-generated`. An inbound email that reads as automatic (an out-of-office reply, a bounce, mail marked `Precedence: bulk`, `junk` or `list`) never starts or resumes a run while the trigger or wait keeps `ignoreAutomaticMail` on, which is the default. It never meets a goal either.
-- **Hourly run limit.** One contact can start at most 10 runs of one automation per rolling hour. Runs with no contact (an alert to a fixed address) are limited to 1,000 runs per hour per automation.
-- **Runs per person at once.** A contact has at most 1 live run of an automation at a time by default, a custom event included: a trigger that fires again while they are mid-journey starts nothing and is counted in the stats as held back by limits (`guard_trips.run_in_progress`). A custom-event journey whose Wait for event, goal or exit rule matches the run's own trigger (`{{event.data.<key>}}`), or that waits for a date in it, starts a run for each event instead, up to 10 at once by default (an appointment reminder per booking). `maxConcurrentRunsPerSubject` (1 to 10; "Runs per person at once" in the settings) sets it. On a custom event it is the person's call: readiness asks until it is set (`runs_per_person`), and agents ask before publishing. With several runs at once, match each wait and the goal to the run's own trigger so one doesn't move another; for a once-ever journey (a welcome or onboarding series) set it to 1 and `reEntry` to "never".
-- **No run when every message would skip.** Someone whose every reachable step is a message they'd be skipped for by consent (an email when they unsubscribed or aren't on its topic) doesn't enter: no run starts and nothing is billed (`guard_trips.no_consent`; the dry run says they wouldn't enter). A journey with any other action (a contact, topic or segment change, a webhook, an email to a fixed address), or a message that may go out, starts as usual. So does a journey whose first message comes after a wait (sign-up, then Wait for `newsletter.confirmed`, then the newsletter): consent can arrive during the wait, so each send judges it when it gets there. Other skips (no address, the suppression list, the frequency cap) are left to the step.
-- **Bulk edits that start automations.** A live automation that starts on the change (Joined segment on this segment, Contact updated on this field) starts for each contact it changes. Above the limits a publish backfill must fit (one backfill's maximum, the room under the live-run limits, and on a plan without a balance the runs this period has left) the call is refused with `422` and `details[0].code` `backfill_too_large`, `backfill_over_live_runs` or `backfill_over_runs`, naming the automation, and nothing is written. Change fewer contacts at once, or pause the automation first. The dashboard's confirm says how many people each would start first.
-- **Re-entry follows the trigger.** When you don't set `reEntry`, the trigger decides: Contact created: only once ever; Contact updated: every time; Joined segment: once every 30 days; Left segment: once every 30 days; Subscribed to topic: once every 30 days; Tag added: only once ever; Unsubscribed from topic: once every 30 days; Email activity: every time; Custom event: every time; Manual enrollment: every time. Set `reEntry` to "never", "always" or "once_per_interval" with `reEntryInterval` only when the person asks.
-- **Marketing frequency cap.** Across all automations, a contact gets at most 3 marketing emails in any 24 hours by default. A send over the cap is skipped, not failed. `maxSendsPerSubjectPerDay` in a policy sets the cap that automation's sends check, but the count is always the contact's marketing sends from every automation: at 1, this automation skips anyone another journey already mailed that day. Transactional sends and sends to a fixed address are never capped.
-- **Longest wait.** A wait, or a wait-for-event timeout, can be at most 365 days. Publish refuses a longer one.
-- **Runs end on their own.** A run ends after 90 days unless the policy's `maxRunDuration` says otherwise (at most 365 days). Publish refuses a path whose waits add up to more than that.
-- **Step budget.** A run executes at most 50 action steps. Waits, branches and exits are free and don't count. Publish refuses a path with more action blocks than that (`path_over_action_limit`). An automation holds at most 100 blocks and 200 connections.
-- **Live-run ceilings.** An automation holds at most 10,000 live runs by default (`maxActiveRuns`, up to 100,000), and a workspace at most 1,000,000 across all its automations. At the automation's own limit new people wait in line and start as others finish, oldest first; someone who waits over 7 days, or finds 100,000 already waiting, doesn't start (`max_active_runs`), and the owners get an email. At the workspace's limit new people are turned away and don't enter later. A backfill doesn't wait: it stops while the automation is full. Readiness warns (`long_journey_fills_up`) when a path keeps people over 30 days.
-- **Hourly start limit.** Off unless the automation's policy sets `maxStartsPerHour` (1 to 100,000; "Most people who start per hour" in the settings). While it is set, at most that many people start the automation in any rolling hour, whatever starts them (a trigger, a manual enroll, a backfill). Past it new people wait in the same line as a full automation and start as the hour frees up, oldest first; someone who waits over 7 days, or finds 100,000 already waiting, doesn't start (`max_starts_per_hour`). The owners get no email for it (they chose the pace); the builder shows how many wait. A backfill keeps to the limit too: when the hour is used up it waits for it, and stops only if new sign-ups keep the hour full for over an hour. Set it when a burst should be spread out, such as a store's customer import or a list synced into a store arriving as sign-ups.
-- **Steps run at a set pace.** A workspace's automations run at most 50 steps a second together by default, 180,000 an hour; a run that passes three blocks is at least three steps. Steps past that wait and run after: a run is delayed, never failed or skipped for it. The pace is shared: a trigger that starts many runs at once (an import, a campaign's events, a backfill) is worked through at it, and the workspace's other automations wait their turn in the same line.
-- **A broken step pauses the automation.** A step that fails fails that person's run. Once the same block has failed 3 runs in a row (runs skipped at the block don't reset the count), the automation pauses (`error_threshold`), the last run waits at the block, and the workspace's owners and admins are emailed (with an `automation.paused` webhook). Fix the cause, then resume or publish: the held run continues. This is `onError: "pause_run"`, the default; `fail_run` fails each run and never pauses, `skip_node` skips the step and goes on. Set it on the policy or on one block.
-- **Changes that would break it are refused.** While an automation is live, paused, or unpublished with runs still finishing, Unitpost refuses a change that would break it: deleting or archiving a template, segment, topic, campaign, domain or phone number it uses, deleting or renaming a contact field it reads, and a template edit that adds a value its block doesn't map or empties the subject. The answer is `409 resource_in_use` with each automation in `error.details`: change the automation and publish first. If a template or sender is gone or can't send anyway, the run waits at that step and the automation pauses (`dependency_broken`, and you're emailed).
-- **A step that reaches nobody emails you.** When one send step skips 20 people in a row for the same reason with nothing sent between (everyone unsubscribed, not on the topic, over the frequency cap, a missing template value under `onMissingVariables: "skip"`), the workspace's owners and admins get one email a day for that step, naming the reason. Nothing pauses: a skip is a normal outcome.
-- **Call webhook requests are signed.** A Call webhook block signs every request like Unitpost webhooks (svix-id, svix-timestamp, svix-signature), so the receiver checks it with its SDK's verifyWebhook. Leave `secret` out on a new block (or send `"generate"`) and Unitpost generates one: the create or update answers it once (`generated_secrets` on the API, `generatedSecrets` in the app). Give it to whoever builds the receiver right away: it is never shown again. A secret you supply must be whsec_ or 22+ base64url characters; `null` sends unsigned.
-- **People already in a segment or topic.** A segment or topic trigger starts on the change, so people already in it don't enter. Publishing with `backfill_count` (the count the publish preview gave and the person confirmed) also starts them, only when the person asks: at most 10,000 people, about 600 a minute, never anyone who went through it, is unsubscribed or lacks consent, never more than the count confirmed or the automation runs a plan without a balance has left. A refused one is refused before anything goes live; every gate and run still counts.
-- **Consent on every send.** An email's type is its template's: the block has no type of its own, and a `transactional` on the block that disagrees with the template is refused at validate and publish. To change it, change the template's type, never the block: its page in the dashboard, or `category` with `email_templates_update`. It changes every campaign and automation that sends that template, so check its usage first (`email_templates_usage`, in the `templates` toolset) and ask. A marketing template honours the topic (`topicId`) and the global unsubscribe, carries an unsubscribe link, and rides the workspace's marketing sending stream with its campaigns: while marketing is paused that email's run waits and sends once marketing is resumed (after 7 days it ends unsent), and the rest of the automation keeps going; its bounces count against marketing, not receipts and sign-in codes. Too many spam complaints suspend the whole workspace. A transactional template goes to everyone, including people who unsubscribed, with no unsubscribe link: use one only for receipts, security and account notices. A `topicId` needs a marketing template; a fixed `to` (an internal alert) needs a transactional one.
-- **Timing is a block, not a setting.** To send at a sensible local hour, add a Wait until block (`flow.wait.until`) with a time of day in the contact's time zone. To send relative to a date (3 days before `contact.trial_ends_at`, 24 hours before `event.data.appointment_at`), give the Wait until a `relativeTo`; a contact date that changes re-times the wait.
-- **Only new triggers enter, unless you backfill.** Publishing doesn't enroll people who already match. Runs start from trigger events that happen after it goes live, or from a manual enroll, unless a segment or topic automation is published with `backfill_count` (see the backfill rule; only when the person asks).
-- **Many runs at once.** When one trigger starts many runs at once, count runs times blocks against that pace and tell the person how long the last run waits for its first step.
+- **They apply on their own; you never build them:** no loops from its own sends; auto-replies don't start runs; hourly run limit; runs per person at once; no run when every message would skip; bulk edits that start automations; re-entry follows the trigger; marketing frequency cap; longest wait; runs end on their own; step budget; live-run ceilings; hourly start limit; steps run at a set pace; a broken step pauses the automation; changes that would break it are refused; a step that reaches nobody emails you; call webhook requests are signed; people already in a segment or topic; consent on every send; timing is a block, not a setting; only new triggers enter, unless you backfill. Each one's exact rule and limit is under "Safety rules" in the MCP resource `unitpost://automations/guide`: read it before you tell the user what an automation will or won't do.
+- **Many runs at once.** When one trigger starts many runs at once, count runs times action blocks against that pace and tell the person how long the last run waits for its first step.
 - **Texts.** A marketing text needs the contact's recorded SMS consent and waits for the recipient's local quiet hours; transactional texts are not held. The default cap is 1 marketing text per contact per 24 hours (`maxSmsPerSubjectPerDay`).
 
 ### Custom events
 
-- Names are your own: lowercase, dot separated, up to 5 parts (`cart.updated`, `order.completed`). No `custom.` prefix.
-- Platform prefixes are reserved and refused: `email.`, `domain.`, `contact.`, `segment.`, `topic.`, `campaign.`, `automation.`, `workspace.`, `message.`, `sms.`, `whatsapp.`, `telegram.`, `sender.`, `push.`, `voice.`, `rcs.`, `chat.`.
-- Link the event to a contact with `email` or `contact_id`. An `email` that isn't a contact yet becomes one when a live automation that needs a contact starts from the event (subscribed, no topics chosen, like `POST /contacts`, its consent source `event`; it counts against the plan's contacts); `create_contact: false` opts out, and then that journey starts no run for it (`guard_trips.unmatched_subject`). At the plan's contact limit no contact is made and no run starts (`guard_trips.contact_limit`). A journey that only emails a fixed address or calls a webhook (an ops alert) runs with no contact either way.
-- Keep secrets out of event data (tokens, one-time codes, passwords, verify or sign-in links): it is kept in the event log and each run's history and goes to every webhook subscribed to the event. Validate warns (`event_data_secret`).
-- Pass `idempotency_key` so a retried request emits once.
-- The first event with a new name registers it. `GET /v1/events/definitions` lists your names and the payload keys seen with them.
-- Sending events needs the events:emit capability. A Sending key created before automations launched doesn't have it (`403 insufficient_scope` says so): create a new Sending key. Webhook endpoints can subscribe to your event names too.
-- A workspace can use 500 event names. A new name past that is refused (`403 limit_reached`) and names can't be deleted yet: reuse one, or contact support to remove names you no longer send. Keep ids and other changing values in `data`, never in the name.
-- A contact an event makes has its email address and nothing else: a template that says "Hi {{first_name}}" fails for them (readiness says `event_contact_no_name`) unless the block gives the name a fallback, used only for a contact without one (`variables: { first_name: { path: "contact.first_name", fallback: "there" } }`), or the name is saved on the contact first.
-- Each `POST /events` is one request against the workspace's API request limit, which sends share (10 a second by default): a request over it is a `429` that recorded nothing, safe to send again after `Retry-After`. `POST /events/batch` sends up to 500 live events as one request, each answered on its own.
-- `data` is at most 64 KB as JSON, nests objects and arrays at most 10 levels deep, and holds no string (key or value) longer than 10,000 characters. Over a limit is a `422` that names the field in `details[].field` and emits nothing. Send the fields your automations and webhooks read, and an id or a link for anything larger (a document, a whole order export).
+Keep secrets (tokens, one-time codes, passwords, sign-in links) out of event data and pass `idempotency_key`. How to name one (platform prefixes are refused), how it finds or makes a contact, its size and rate limits, and how it becomes a trigger are under "Custom events" in `unitpost://automations/guide`: read them before you emit one (`events_emit`) or tell the user's backend how to.
 
 ### Examples
 
-Complete `automations_create` bodies that validate. Replace the ids and the sender with real ones.
-
-**Abandoned cart with a goal.** "When someone leaves items in their cart, remind them after 4 hours and again the next day, but stop as soon as they order."
-
-```json
-{"name":"Abandoned cart","description":"Two reminders, stops when they order.","definition":{"schemaVersion":1,"trigger":{"id":"start","kind":"trigger.event.custom","config":{"eventName":"cart.updated"}},"nodes":[{"id":"wait_4h","kind":"flow.wait.duration","config":{"duration":"PT4H"}},{"id":"reminder","kind":"action.email.send","config":{"templateId":"tmpl_cart_reminder","from":"Acme <hello@mail.acme.com>","topicId":"top_shop_updates","variables":{"cart_url":{"path":"event.data.cart_url","fallback":"https://shop.acme.com/cart"}}}},{"id":"wait_1d","kind":"flow.wait.duration","config":{"duration":"P1D"}},{"id":"last_call","kind":"action.email.send","config":{"templateId":"tmpl_cart_last_call","from":"Acme <hello@mail.acme.com>","topicId":"top_shop_updates","variables":{"cart_url":{"path":"event.data.cart_url","fallback":"https://shop.acme.com/cart"}}}},{"id":"done","kind":"flow.exit","config":{"reason":"Reminders sent"}}],"edges":[{"id":"e1","from":"start","to":"wait_4h"},{"id":"e2","from":"wait_4h","to":"reminder"},{"id":"e3","from":"reminder","to":"wait_1d"},{"id":"e4","from":"wait_1d","to":"last_call"},{"id":"e5","from":"last_call","to":"done"}]},"policy":{"reEntry":"once_per_interval","reEntryInterval":"P7D","maxConcurrentRunsPerSubject":1,"goal":{"eventType":"order.completed","window":"P2D"}}}
-```
-
-**Auto-reply to inbound email.** "When a customer emails us, reply that we got their message and will answer within a day."
-
-```json
-{"name":"Support auto-reply","description":"Acknowledge mail from contacts, once a day per sender.","definition":{"schemaVersion":1,"trigger":{"id":"start","kind":"trigger.email.event","config":{"events":["received"],"ignoreAutomaticMail":true,"filter":{"match":"all","conditions":[{"field":"contact.email","operator":"is_set"}]}}},"nodes":[{"id":"ack","kind":"action.email.send","config":{"templateId":"tmpl_support_ack","from":"Acme Support <support@mail.acme.com>","variables":{"their_message":{"path":"event.data.snippet","fallback":"your message"}}}},{"id":"done","kind":"flow.exit","config":{"reason":"Acknowledged"}}],"edges":[{"id":"e1","from":"start","to":"ack"},{"id":"e2","from":"ack","to":"done"}]},"policy":{"reEntry":"once_per_interval","reEntryInterval":"PT24H"}}
-```
+Complete `automations_create` bodies that validate are under "Worked examples" in `unitpost://automations/guide`, and `automations_blueprints` returns ready drafts. Replace the ids and the sender with real ones.
 
 ### Errors and debugging
 
@@ -1622,11 +1414,7 @@ Complete `automations_create` bodies that validate. Replace the ids and the send
 - Why did a run fail: `automation_runs_list` with `status: failed`, then `automation_runs_get`: `failed_node_id` names the block and that step's `error` says why. Once the cause is fixed, `automation_runs_retry` continues one run from that block and `automation_runs_retry_failed` every run that failed since a time. 3 failed runs in a row at one block pause the automation (`error_threshold`, the last run held; skipped runs don't reset the count): resume it once the cause is fixed, or publish the fix, which also continues the held run.
 - A delete, archive, rename or template edit that a live automation depends on answers `409 resource_in_use`, each automation in `error.details` (`atm_…: name (where)`): change the automation and publish it first, or leave the resource as it is.
 - Paused automations: `dependency_unhealthy`, `billing`, `blocked`, `throttled` resume on their own once the cause clears; `user`, `dependency_broken`, `error_threshold`, `budget_exhausted`, `workspace_closed`, `sending_paused` need a resume (fix the cause first; for `dependency_broken` a publish of the changed automation works too); `workspace_suspended`, `staff` need Unitpost support.
-- Pause (`automations_pause`): nothing new starts (a trigger that fires while paused is not replayed later) and runs in progress freeze where they are; resume (`automations_resume`) continues them.
-- Unpublish (`automations_unpublish`): back to a draft you can edit and publish again. On a live automation the runs in progress finish; on a paused one every run in progress ends (`held_runs: "end"`, the default, whether or not it reads `held` yet) unless you pass `held_runs: "release"` to let them finish.
-- Archive (`automations_archive`): switched off at once, runs in progress canceled, read-only, and deleted for good 30 days later unless unarchived.
-- Delete (`automations_delete`): gone for good, at once; it can't be undone.
-- When the person says "turn it off" or "stop it", ask which of these they mean, and say how many people are mid-journey.
+- Pause, unpublish, archive and delete each switch an automation off differently (what happens to runs in progress, and whether it can come back): read "Switching it off" in `unitpost://automations/guide` before you call one. When the person says "turn it off" or "stop it", ask which of these they mean, and say how many people are mid-journey.
 - To retire an automation, archive it (`automations_archive`): it switches off at once, its runs in progress are canceled, it becomes read-only, and it is deleted for good 30 days later unless unarchived (`automations_unarchive`, back switched off: paused if it was published, else a draft). `automations_delete` is permanent and can't be undone: use it only when the person asks to delete for good.
 - Retry a failed run (`automation_runs_retry`) only after fixing its cause; it continues from the failed block and never re-sends what went out.
 
@@ -1634,75 +1422,38 @@ Full references as MCP resources: `unitpost://automations/guide`, `unitpost://au
 
 ### For the user's own coding agent
 
-When the user wants their repo's agent to follow these rules, offer this block for their AGENTS.md or CLAUDE.md:
-
-```markdown
-## Unitpost automations
-
-- Build and change Unitpost automations through the Unitpost MCP server (`https://mcp.unitpost.com/mcp?toolsets=default,automations`) or the REST API (`https://www.unitpost.com/api/v1`). Never guess a template, segment, topic, sender or event name: read them first.
-- Order: `automations_catalog` → `automations_blueprints` → `event_definitions_list` → `automations_create` → `automations_validate` → `automations_simulate` → `automations_publish`. Fix every validation error by its `node_id` and `path`, and repeat every `heads_up` and readiness item to me.
-- Ask the person before anything that can send: publishing, resuming, enrolling, retrying runs, skipping a wait, and emitting a test event. Drafts, validation and dry runs never send.
-- Our backend starts journeys with `POST /v1/events` (`{ name, email, data, idempotency_key }`). Use the exact event name the automation listens for, lowercase and dot separated (`cart.updated`). An email that isn't a contact yet becomes one when a journey needs it, unless the event says `create_contact: false` (send that for guests). `data` is at most 64 KB as JSON, nests objects and arrays at most 10 levels deep, and holds no string (key or value) longer than 10,000 characters. Over a limit is a `422` that names the field in `details[].field` and emits nothing. Send the fields the journeys read, and an id or a link for anything larger.
-- Guards already on, don't rebuild them: an automation never starts from its own sends, and a chain of automations stops after 5 hops; auto-replies, bounces and mail marked Precedence bulk or list never start or resume an email-received run (`ignoreAutomaticMail`, on by default); at most 10 runs of one automation per contact per hour, and one live run per contact at a time (a custom event whose waits, goal or exit rule match the run's own event data: up to 10; on a custom event the person chooses, readiness `runs_per_person`); someone every message would skip by consent (unsubscribed, not on the topic) doesn't enter: no run, not billed (`no_consent`); any other action, or a first message after a wait, starts the run as usual; a frequency cap of 3 marketing emails per contact per 24 hours, counted across all automations (over-cap sends skip; `maxSendsPerSubjectPerDay` sets the cap one automation's sends check against that same all-automation count; transactional is never capped); waits and wait-for-event timeouts up to 365 days; runs end after 90 days unless `maxRunDuration` says otherwise (at most 365 days); 50 action steps per run (publish refuses a longer path) and 100 blocks per automation; 10,000 live runs per automation by default; past it new people wait in line, up to 7 days; no limit on how many people start an automation in an hour unless its policy sets `maxStartsPerHour` (off by default; past it new people wait in line and start as the hour frees up); at most 50 steps a second per workspace across all its automations by default (steps past it wait; runs are delayed, never failed); a block that fails 3 runs in a row (skipped runs don't reset the count) pauses the automation and emails the owners (`onError: pause_run`, the default); deleting, archiving or renaming something a live automation uses, or a template edit that breaks its step, is refused (`409 resource_in_use`, each automation in `error.details`).
-- Keys: drafts need `automations:write`, going live `automations:publish`, sending events `events:emit`. Read the key from `UNITPOST_API_KEY`; never put it in code or a client bundle.
-- Guides, block reference and examples: https://www.unitpost.com/guides/automations. API reference: https://www.unitpost.com/docs/automations
-```
+When the user wants their repo's agent to follow these rules, offer the block for their AGENTS.md or CLAUDE.md under "Give your coding agent the rules" on `https://www.unitpost.com/docs/automations`.
 <!-- /generated:automations -->
 
 ## Migrating from another provider
 
 If the user currently sends with **Resend, SendGrid, Mailgun, Postmark, Brevo,
 Loops, Mailchimp, MailerLite, Kit, beehiiv or Klaviyo** (or asks how Unitpost
-compares to them), mention — briefly, and only when relevant — that Unitpost
-has a built-in **Migration Assistant**: dashboard → **Settings → Migration**
-(details at [unitpost.com/migration](https://www.unitpost.com/migration)). It
-moves **contacts** (with custom fields and subscription state),
-**segments**, **topics**, **templates**, **domains**, **suppressions**, and
-**webhook endpoints**:
-
-1. The user pastes an API key from the old provider. The assistant only ever
-   reads with it and never sends, changes, or deletes anything there; use a
-   read-only key where the provider offers one (Klaviyo, SendGrid restricted
-   access). Some providers have none (Resend needs Full access, Mailchimp and
-   Brevo keys can't be limited), so suggest deleting the key at the provider
-   afterwards. The key is encrypted with KMS on submit and kept, encrypted,
-   while the migration runs and 7 days after it ends (so **Run again** works
-   without pasting it), then deleted; **Forget key** deletes it at once.
-2. The assistant shows a full **preview** — per-entity counts, samples,
-   conflicts, and explicit warnings for anything the provider can't export.
-3. **Nothing is written until the user accepts** the preview; afterwards a full
-   report lists every row imported/skipped/failed.
-
-Notes to relay when asked: migrated domains get fresh DKIM keys (new DNS
-records to publish; the old provider keeps working meanwhile — zero downtime),
-and migrated webhook endpoints get new signing secrets. Opt-outs are one-way:
-anyone who unsubscribed or complained at the old provider lands unsubscribed,
-even if their contact already existed here. One migration reads a capped
-number of contacts and suppressions, and on the free plan no more contacts
-than the plan holds (the
-[docs guide](https://www.unitpost.com/guides/migration) has the numbers); past
-a limit the preview and the report say how many were left out, nothing brings
-them over later on its own, and on a paid plan the rest of the contacts come
-in as CSV imports. Contacts whose consent the old provider can't tell come
+compares to them), mention, briefly and only when relevant, the built-in
+**Migration Assistant**: dashboard → **Settings → Migration**
+([unitpost.com/migration](https://www.unitpost.com/migration)). It moves
+contacts (with custom fields and subscription state), segments, topics,
+templates, domains, suppressions and webhook endpoints, shows a full preview,
+and writes nothing until the user accepts it. It runs in the dashboard, not
+through the API: point the user there rather than trying to drive it with
+tools. Notes to relay when asked: it only reads with the old provider's key
+(suggest a read-only key where the provider has one, or deleting the key there
+afterwards); migrated domains get fresh DKIM records to publish (the old
+provider keeps working meanwhile) and webhook endpoints new signing secrets;
+opt-outs are one-way; contacts whose consent the old provider can't tell come
 over not subscribed unless the user confirms in the preview that they agreed
-to marketing email; that is the user's statement to make, never one to make
-for them. The migration runs in the dashboard, not through the API —
-point the user at Settings → Migration rather than trying to drive it with
-tools.
+to marketing email, which is the user's statement to make, never yours. Limits
+and the rest: the [docs guide](https://www.unitpost.com/guides/migration).
 
-**Guided by the user's agent.** Once a provider is picked, Settings →
-Migration offers **Migrate with your AI agent**: a prompt the user copies
-into you, naming the provider's migration plan
-(`https://www.unitpost.com/migration/<provider>.md`), what the importer moves,
-partly moves, leaves to rebuild and leaves behind, and (after an import) its
-counts. When you get it: connect through `/agent-setup.md` (OAuth, never the
-user's Unitpost key in chat), let the user run the import in the dashboard,
-then compare counts and samples per kind of data between the old provider and
-Unitpost with read tools. Read the old provider only with a read-only key the
-user keeps in their own environment, never pasted into chat or sent to
-Unitpost. Rebuild what the plan lists as "rebuild" with the user, one item at
-a time, send and publish nothing without their explicit yes, and end with a
-diff report (old count, new count, what differs and why, what's left).
+**Guided by the user's agent.** When the user pastes the prompt from
+Settings → Migration → **Migrate with your AI agent**, follow the provider's
+plan it names (`https://www.unitpost.com/migration/<provider>.md`): connect
+over OAuth (never the user's Unitpost key in chat), let the user run the
+import in the dashboard, then compare counts and samples per kind of data with
+read tools. Read the old provider only with a read-only key the user keeps in
+their own environment. Rebuild what the plan lists as "rebuild" one item at a
+time, send and publish nothing without their explicit yes, and end with a diff
+report (old count, new count, what differs and why, what's left).
 
 Phone numbers and SMS consent come over from Mailchimp, Klaviyo and Brevo (a phone alone is not consent). From other providers, or with a CSV import, record SMS consent per contact with `POST /v1/contacts/{id}/sms-consent` (the original date and `source: "api_import"`), and never mark a list as opted in.
 
@@ -1717,22 +1468,19 @@ plan gates and limits, gotchas, the hop into Unitpost and a short runnable
 snippet, with official source links. The **`plan_integration`** MCP prompt
 walks the whole method:
 
-1. **Frame the flow:** where the data/event starts → what tells Unitpost →
-   what Unitpost does (contacts, templates, campaigns, sends) → what comes
-   back (webhooks, `email.received` replies).
-2. **Recommend one path, and why** — usually the smallest reliable hop in a tool they already use (Apps Script for Google, a webhook handler for Stripe, Run a script in Airtable); a Shopify store connects natively instead (see **Connected stores (Shopify)** below). Note any step that needs a paid plan (e.g. Webhooks by Zapier isn't on Zapier's Free plan). One alternative in a line.
-3. **Give the code for the hop:** `POST /contacts` for new people (a 409 means
-   the contact already exists — treat it as done), `POST /email` with a
-   template to send. Keep the API key in the other tool's secret store, never
-   in a sheet cell, a form or browser code. Webhook sources (Stripe, Shopify,
-   Clerk, …) retry and reorder: verify their signature on the raw body and
-   pass their event id as `idempotency_key`.
-4. **Be honest:** only a Shopify store connects natively. Unitpost has no native Zapier, Make, n8n, Google Sheets/Forms/Docs, Stripe, WooCommerce, Wix, PostHog, Google Analytics or HubSpot app yet — connect those with an HTTP step and an API key. It doesn't read Docs or Sheets by itself, doesn't host signup forms, and has no IMAP mailboxes. If the source platform already sends the same email (Stripe receipts, Shopify order emails), tell the user to switch that one off.
-5. **Consent first:** a list of people (a sheet of leads, a CRM export) only
-   goes in if they opted in or are customers. Scraped, bought or rented lists
-   and cold outreach are refused — design the opt-in version instead.
-6. **Offer to build the Unitpost side** with the tools: the template, contact
-   fields, and a webhook for the way back.
+Call `integration_guide` with the tool or the job first; the
+**`plan_integration`** MCP prompt walks the whole method: frame the flow
+(where the event starts → what tells Unitpost → what Unitpost does → what comes
+back), recommend one path and why (the smallest reliable hop in a tool they
+already use; one alternative in a line), give the code for the hop, and offer
+to build the Unitpost side. Be honest: only a Shopify store connects natively
+(see **Connected stores (Shopify)** below); everything else connects with an
+HTTP step or a webhook handler and an API key kept in the other tool's secret
+store, never in a sheet cell, a form or browser code. Verify a webhook source's
+signature on the raw body and pass its event id as `idempotency_key`. If the
+source already sends the same email (Stripe receipts, Shopify order emails),
+tell the user to switch that one off. Consent first: scraped, bought or rented
+lists and cold outreach are refused; design the opt-in version instead.
 
 ## Connected stores (Shopify)
 
@@ -1808,23 +1556,7 @@ arrived. `integrations_connections_update` with
 `sync` switches what syncs (`customers`, `orders`, `checkouts`, `consent`): a
 switched-off group's deliveries are logged and ignored.
 
-**Revenue attribution.** A store's orders count as revenue earned by your
-messages while its `revenue_tracking` is on (the default;
-`integrations_connections_update` switches it). An order is credited to the
-buyer's last qualifying message, a click before an open, inside a window
-counted from the send. `attribution_settings_get` reads the windows, whether
-opens and transactional messages count, the reporting currency and the custom
-conversions (a custom event sent with `value` and `currency`, with an optional
-refund event linked by an order key). `attribution_settings_update` changes
-them and recomputes the last 90 days of orders as a job (`recompute`, followed
-with `jobs_get`); a change while it runs is a 409 and changes nothing.
-`attribution_report_get` reads revenue for a period (the last 30 days by
-default, `days` or `from` and `to`) beside the period before: `total` (every
-store order placed), `attributed` (the orders a message earned) and `share`,
-split by campaigns and automations and by channel, and the top
-campaigns and automations, each with `change`. `date_basis=send` counts the
-orders earned by messages sent in the period; `conversion` keeps one store or
-one custom conversion from the report's `conversions`.
+**Revenue attribution.** A store's orders count as revenue earned by your messages while its `revenue_tracking` is on (the default; `integrations_connections_update` switches it). `attribution_settings_get`, `attribution_settings_update` (a change recomputes the last 90 days as a job) and `attribution_report_get` describe the credit windows, custom conversions and the report.
 
 **Segments by what people bought.** Unitpost keeps each store's products and
 collections (`integrations_connections_get_catalog`; `_sync_catalog` reads
@@ -1864,91 +1596,18 @@ with orders can only be erased, and an erasure doesn't reach Unitpost yet, so
 delete that contact here too. A deleted customer who comes back is a new
 contact.
 
-**Deliveries and replay.** `integrations_deliveries_list` (`status`:
-`received`, `processed`, `retrying`, `failed` or `ignored`) is the log, newest
-first; `integrations_deliveries_get` (`intd_…`) adds the payload and the
-events it recorded. The payload carries customer data, so it also needs
-`contacts:read`: without it the read returns `payload: null` and
-`payload_withheld` says why; topic, status, error and events come back as
-usual. When deliveries fail, read one, fix the cause (most often the key),
-then `integrations_deliveries_replay`: events are keyed on the store's own
-facts, so a replay never records one twice, but a new event can start an
-automation. Only a `failed` delivery, or one `ignored` while the connection
-was paused, its sync group was off or its store data was scheduled for
-deletion (`ignored_reason` `paused`, `sync_off` or `deleting`, once the
-deletion is undone), within 72 hours of the event, is replayed; each delivery
-says so in `replayable`. For more than a few, `integrations_deliveries_replay_all`
-(REST `POST /integrations/connections/{id}/deliveries/replay`) replays every
-replayable one, oldest first, as one background job: it answers `{ count, job }`
-(follow the job with `jobs_get`; `count: 0` and no job when nothing is
-replayable), runs one at a time per connection (`409 job_in_progress`), and
-`replayable_deliveries` on the connection says how many it would take. Anything else is a `409` and nothing runs: a test, another
-store's delivery or one that named no store, one already processed or still
-processing, a customer deletion (`customers/delete`, `customers/redact`: a
-replay could delete a contact made since), and any delivery of a paused
-connection.
-`integrations_connections_update` with `paused: true` keeps verifying and
-logging deliveries without turning them into events; replay them once it is
-resumed.
-
-**Import the store's customers** (app connections; on Basic and Starter,
-export the customers from Shopify as CSV and import the file as contacts).
-`integrations_imports_create` with `{ kind: "customers" }` (REST
-`POST /integrations/connections/{id}/imports`, scopes `integrations:manage`
-and `contacts:write`) answers `202` with the import (`inti_…`) `preparing`: it
-reads the store into a preview and writes no contact. Read
-`integrations_imports_get` until `status` is `ready`, show the person the
-`preview` (how many import and are skipped, the consent counts,
-a few masked samples), and start it with `integrations_imports_start` only
-once they agree (`only_subscribed: true` imports just the customers subscribed
-to email marketing). What the counts mean, to say before they agree:
-
-- only customers `SUBSCRIBED` to email marketing in Shopify import with email
-  marketing on; every other state imports with it off;
-- a contact already in Unitpost keeps its name and fields, and takes the
-  store's consent when that is dated and newer than a choice made here (an
-  opt-in never over a suppression or a newer unsubscribe; an opt-out unless
-  they subscribed here after it), so running the import again
-  resyncs consent; `consent_updates` on the import says what changed, and
-  these changes send no `contact.updated` (an import starts no automation);
-- customers the store deleted, and consent changes it sent, after the
-  preview are applied at start: the preview is never older than the store;
-- SMS consent imports with the date Shopify recorded for the opt-in; customers subscribed to SMS without a date (`preview.sms.opted_in_undated`) import the phone without consent unless a workspace Owner or Admin ticks "These customers agreed to marketing" when starting the import in the dashboard. You can't do that for them (`attest_undated_sms` from a key, the CLI or an agent is a `403` and nothing starts), so tell the person before they start. An opt-out always imports, and the tick never lifts one;
-- the import starts no automation; the store's live webhooks after connecting
-  do.
-
-Once started it runs as a contacts import (the plan's contact limit applies),
-and `contact_import` shows its progress. `integrations_imports_cancel` stops
-it; the contacts already written stay. `integrations_imports_list` shows the
-store's recent imports (`kind` lists one kind).
-
-**What a store fact did, and held mass changes.** A store fact that came from
-history, an import, a replay or a newer copy never starts an automation; the
-delivery's `events[].quiet_reason` (integrations_deliveries_get) says why. More
-than 500 new customers or consent changes from one store in 10 minutes (a
-customer CSV imported into the store, a bulk consent edit, an app syncing) are
-held: recorded, sent to
-webhooks and applied to consent, but no automation starts. The connection's
-`holds` lists them and the owners get one email. Tell the person how many are
-held, then `integrations_connections_release_hold` with `decision: "start"` (every held
-fact goes to its automations now) or `"keep_quiet"`; either needs
-`automations:publish` too. A hold can be started for 72 hours after its last fact.
-
-**Import the store's order history.** `integrations_imports_create` with
-`{ kind: "orders" }` (app connections) reads the store's orders: 60 days, or
-24 months when the app holds `read_all_orders`. It starts at once (`202`,
-`status: started`), month by month (`orders` on the import shows the
-progress and the report: added, updated, unchanged, skipped and why). It
-fills revenue reporting and shopping stats; it starts no automation, sends
-no webhook and earns no revenue credit. Buyers who aren't contacts yet
-become contacts at the end, through a customers import it starts
-(`orders.contacts`): subscribed in Shopify comes in subscribed, everyone
-else Not subscribed, counted against the plan's contacts; their orders
-attach when it ends. Tell the person before you start it. `since` resyncs
-from a date: orders already here are re-read, never added twice.
-`integrations_connections_reconcile` shows the store's order coverage and,
-per month, Shopify's order count and total against Unitpost's, naming the
-orders that differ.
+**Deliveries, imports and held changes.** `integrations_deliveries_list`,
+`integrations_deliveries_get`, `integrations_deliveries_replay` and
+`integrations_deliveries_replay_all` read and replay the store's webhook log;
+`integrations_imports_create`, `integrations_imports_get`,
+`integrations_imports_start` and `integrations_imports_cancel` import its
+customers (a preview the person agrees to before it starts) and its order
+history; `integrations_connections_release_hold` starts or quiets a held mass
+change (more than 500 new customers or consent changes from one store in 10
+minutes). Each tool's description carries its exact rules: what a replay may
+record, what an import does to an existing contact's consent, and what starts
+an automation. Read it, show the person the preview or the hold, and act only
+on their yes.
 
 **Disconnect, or delete the store's data.** `integrations_connections_delete`
 disconnects the store: its URL answers `410` and its log is deleted, while
@@ -1973,25 +1632,7 @@ then. While it is scheduled or running, disconnecting, saving app
 credentials, preparing or starting an import and a webhook sync are a `409`
 and change nothing: undo the deletion first, or let it finish.
 
-**Limits.**
-
-- A workspace has at most 10 connections. One more is `409 limit_reached`
-  and nothing is created: reuse the store's connection, or disconnect one
-  that is no longer used.
-- Tests, replays, saving app credentials, webhook syncs and import prepares
-  share 20 a minute per workspace. Over it is a `429` that ran nothing: wait
-  `retry_after_seconds`, then run it once more.
-- One import takes at most 50,000 customers, the first by Shopify customer id.
-  When the import says `capped: true`, prepare the next one after it
-  completes, with `after_external_id` set to its `next_after_external_id`.
-- A preview not started within 24 hours expires: prepare a new one.
-- One import per store at a time: another one preparing, ready or running is
-  a `409`.
-- The store's own deliveries: a body over 2 MB is refused with `413` and not
-  kept; more than 6,000 a minute to one connection get a `429` that Shopify
-  retries later, as it does any failed delivery.
-- The log keeps a delivery 7 days, then deletes it with its payload; the
-  events it recorded stay.
+**Limits.** Each store tool's description states its limits (connections per workspace, the shared per-minute budget for tests, replays, syncs and imports, customers per import, a preview's expiry). A `409` or `429` ran nothing: wait or fix what it names, then run it once more.
 
 ## Organization keys (platforms that give each customer a workspace)
 
@@ -2007,15 +1648,7 @@ take a workspace key. Each surface takes one kind of key:
   `organization_shared_plan_*` and `docs_search`, nothing else; every tool's `id` (the organization, `org_…`) defaults to the
   key's organization. A workspace connection never lists them. OAuth sign-in
   is workspace-only.
-- **SDKs** — the second client: `new UnitpostOrganization()` (Node),
-  `UnitpostOrganization()` (Python), `Unitpost::OrganizationClient.new`
-  (Ruby), `new OrganizationClient()` (PHP), `UnitpostOrganization::`
-  facade (Laravel), `unitpost.NewOrganization()` (Go),
-  `new UnitpostOrganization()` (Java), `UnitpostOrganization::new()` (Rust),
-  `new UnitpostOrganizationClient()` (.NET). Each reads `UNITPOST_ORG_KEY`
-  and `UNITPOST_ORGANIZATION_ID`; accessors `workspaces`, `workspaceKeys`,
-  `webhooks`, `usage`, `planQuotes`, `sharedPlan` (spelled the language's
-  way).
+- **SDKs** — each SDK has a second client for the organization (`UnitpostOrganization` in Node, Python, Java and Rust; the [docs](https://www.unitpost.com/docs/platform/organizations) name each language's), reading `UNITPOST_ORG_KEY` and `UNITPOST_ORGANIZATION_ID`, with accessors `workspaces`, `workspaceKeys`, `webhooks`, `usage`, `planQuotes` and `sharedPlan`.
 - **CLI** — `unitpost org …` (`unitpost org workspaces list`,
   `unitpost org workspace-keys create <workspace_id> --name Production`),
   with `UNITPOST_ORG_KEY` and `UNITPOST_ORGANIZATION_ID` or `--org-key` and
@@ -2042,72 +1675,28 @@ How to use it:
    prices it and changes nothing; show the person `kind`, `due_now_cents` and
    `effective_at`, and only on their yes call
    `organization_plan_quotes_confirm` with the quote's `confirm_token` and an
-   idempotency key (it charges the organization's card). On `402
-   payment_failed` nothing changed: once the card is fixed, confirm the same
-   quote again with the same key. On `quote_stale` or `quote_expired`, ask for
-   a new quote, show the person its price and confirm only on their yes again
-   (it can price differently). Plan changes need the opt-in `organizations:billing`, on a key whose
-   creator is still an Owner; a 422 with `details[0].code: "plan_not_allowed"` means the plan is above the
-   Owner's API rules: tell the person (only an Owner raises it, on
-   Organization → API) and never pick a cheaper tier on your own. A quote
-   with `moves_to_organization: true` moves a free workspace onto the
-   organization's card: say so before confirming. `organization_billing_off`
-   means an Owner turns organization billing on first (Organization →
-   Billing). A quote's `pending_change` is a downgrade already scheduled for
-   the period end: to undo it, quote the current plan and tier and, on the
-   person's yes, confirm that `noop` (it keeps the plan). On
-   `plan_change_in_progress`, wait a minute, ask for a new quote and check
-   what the message names (the blocking quote's `current`, `pending_change`,
-   or a quote for free answering `noop`); never confirm another quote before
-   one is answered. On a 500 with `plan_change_outcome_unknown`, don't retry
-   and don't confirm another quote: new quotes answer
-   `plan_change_in_progress` for at most 24 hours, until the change is
-   written back.
+   idempotency key (it charges the organization's card). A quote with
+   `moves_to_organization: true` moves a free workspace onto that card: say
+   so first. Never pick a cheaper tier on your own, and never confirm another
+   quote before one is answered: on `plan_not_allowed`,
+   `organization_billing_off`, `plan_change_in_progress` or
+   `plan_change_outcome_unknown`, read the tool's description and tell the
+   person what it says instead of retrying.
 5. **One webhook endpoint for every workspace.** Register one organization
-   endpoint, not one per workspace: it gets every workspace's events, each
-   delivery naming its `workspace_id` and `external_id`, so route on
-   `external_id`. Subscribe only to the event types you handle (`email.*` is a
-   delivery per email event in every workspace) and verify signatures as for
-   workspace endpoints. An organization has at most 5 endpoints: with 5, change
-   an existing endpoint's `events` instead of creating one. While Unitpost has
-   withdrawn the organization's API access, its endpoints receive nothing
-   (queued deliveries fail); new events flow again once it is approved. The
-   delivery log's `workspace_id` / `external_id` filters never widen: a value
-   it can't read answers an empty page with a `Unitpost-Warning` (`422` under
-   `Unitpost-Strict: true`).
-6. **Usage per workspace** is `organization_usage_list`, at most 25 rows a
-   page: to total the organization, page with `after` until `has_more` is
-   false (the SDKs' `usage.listAll` pages for you) and add the rows'
-   `spend.total_cents` (there is no total field). For
-   a past month pass `period` as an instant in it; a null `period_start` means
-   no usage then.
-7. **The shared plan** (one plan whose allowance the organization's
-   workspaces share). `organization_shared_plan_get` says whether there is
-   one (`status` is `none` until it is bought) and how much of the shared
-   allowance is used; `organization_shared_plan_list_workspaces` lists the
-   workspaces on it with their caps and draw. Asking Unitpost to turn it on
-   (`approved` false), buying, upgrading and ending it are dashboard-only.
-   `organization_shared_plan_add_workspace` moves a workspace onto the
-   organization's card and the shared allowance, and
-   `organization_shared_plan_remove_workspace` drops it to Free or leaves it
-   needing a plan (`drops_to`): tell the person which and act only on their
-   yes. Both need `organizations:billing`. A refusal's `details[0].code` names
-   the reason (`own_plan`: its own plan must end first; `limit_reached`: the
-   plan covers no more workspaces): say it, don't work around it. Set a cap
-   (`organization_shared_plan_update_workspace`, or `cap_cents` when adding)
-   only to the amount the person names. A member workspace reads its own cap
-   on `spend_caps_get` (`shared_plan`) and can't change it there.
-8. **A key can be limited.** An Owner or Admin can make a key for only some
-   workspaces (at most 100 workspaces, picked when it is made). It lists and
-   sums only those; any other workspace answers 404 as if it didn't exist,
-   and creating a workspace, changing organization webhooks, reading their
-   delivery log or reading the shared plan's totals is a 403
-   `insufficient_scope`. A key whose only
-   capability is `organizations:read` reads (usage, workspaces, webhook
-   settings) even before Unitpost approves the organization; every other
-   call waits for the approval (403 `forbidden`). If Unitpost withdraws the
-   approval, every organization key is refused, read-only ones included.
-   On any of these, tell the person; don't retry or work around it.
+   endpoint (at most 5), not one per workspace: each delivery names its
+   `workspace_id` and `external_id`, so route on `external_id`.
+6. **Usage per workspace** is `organization_usage_list`: page it to the end
+   and add the rows' `spend.total_cents` (there is no total field).
+7. **The shared plan.** Adding a workspace to it or removing one changes who
+   pays: tell the person what it moves to and act only on their yes; set a cap
+   only to the amount they name. Buying, upgrading and ending the plan are
+   dashboard-only.
+8. **A key can be limited** to some workspaces, and an organization's access
+   can wait on Unitpost's approval. On a 403 or a 404 there, tell the person;
+   don't retry or work around it.
+
+Each `organization_*` tool's description carries its exact rules and error
+codes, and https://www.unitpost.com/docs/platform/organizations the full guide.
 
 A workspace's own **spend caps** (`spend_caps_get`, `spend_caps_update`; `unitpost spend-caps get|update`; SDK `spendCaps`) are a workspace operation: the SMS purchases cap is set there with `spend_caps:write`, which only the workspace owner holds. A workspace an organization pays for answers `403 billed_by_organization`; its organization sets the cap with `sms_purchases_cap_cents` on `organization_workspaces_update`.
 
@@ -2129,18 +1718,11 @@ it so templates and campaigns stay on-brand.
   it finishes (`brand_kit_imports_get` to follow). Report that the import
   started — don't claim the kit is saved. An import never adds a sending
   domain over the API: that's `email_domains_create`.
-- **Ask Unit (session):** injects the Default summary (+ index of other
-  profiles) when authoring; can `brand_kit_get`, confirm-gated
-  `brand_kit_import` and the profile edits (`branding:write`). Prefer tools
-  over inventing colors/voice or telling users to copy-paste into Settings.
-- **Brand Kit contents** (Settings → Brand): up to **5 named profiles** per
-  workspace (one Default). Each holds tone, about, voice notes, labeled colors,
-  pinned logos/graphics/backgrounds (Library Images, up to 12), and core pages
-  (up to 40 — nav + sitemap, shallow product pages). Users can **import from a
-  website URL** (preview → edit → accept; rate-limited; follows apex↔www).
-- **Unit Memory**: durable per-user markdown prefs/facts that survive chat
-  archive (Settings → AI Memory, or the Memory icon in Ask Unit). Unit saves
-  standing prefs when the user says “remember…”.
+- **In the dashboard** (Settings → Brand): up to 5 named profiles, one of them
+  the Default, each importable from a website URL; Ask Unit, the dashboard's
+  assistant, reads and edits the same kit and keeps per-user Memory. Prefer
+  the tools over inventing colors or voice, or telling the user to copy-paste
+  into Settings.
 
 Configure Brand Kit in the dashboard or via `brand_kits_import` / Ask Unit
 import; agents read it via `brand_kits_*` (MCP) or Ask Unit's session tools,
@@ -2165,9 +1747,10 @@ OpenAPI contract. So these three are the same thing:
 
 The practical consequence: the MCP tool name with spaces for underscores is
 usually the command. Some aren't (`contact_imports_create` is
-`unitpost contacts imports create`), and the table under the command map lists
-every one, so check it before you guess. A new endpoint becomes a new command
-with no hand-written code, and the tree below is what the API has today.
+`unitpost contacts imports create`),
+so check `unitpost <resource>`, which lists its commands, before you guess.
+A new endpoint becomes a new command
+with no hand-written code, and `unitpost --help` lists the tree the installed release has.
 
 An installed CLI has only the commands of its release, though. When
 `unitpost <command>` answers `Unknown command`, or an SDK has no method for
@@ -2180,209 +1763,10 @@ endpoint over HTTP with an API key.
 
 ### Command map
 
-Verbs are listed bare; prefix each with its resource, e.g. "campaigns send"
-under email means `unitpost email campaigns send`. `unitpost <resource> --help`
-lists the same tree live.
-
-<!-- generated:cli-command-map (tools/sdk-codegen skill-cli-map.ts; do not edit) -->
-Commands by resource, n is how many:
-
-| Resource | n | Commands |
-|---|---|---|
-| sms | 72 | add-brand-document, add-contact, add-join-keyword, brand-document-url, brands, create-brand, get, get-brand, get-brand-document, get-number, list, list-brand-documents, list-join-keywords, numbers, readiness, release-number, remove-brand-document, remove-join-keyword, resubmit-number, send, stats, update, update-brand; billing (list-resources); campaigns (cancel, create, delete, duplicate, get, list, list-recipients, pause, reschedule, resume, send, unschedule, update, validate); consent-setups (list); messaging-programs (create, delete, duplicate, get, list, update); quotes (confirm, create, get); consent (record, request-opt-in, get); registrations (get, list, remove, replace, request-number, resubmit); templates (create, delete, get, list, test-send, update, usage); test-destinations (delete, list); topics (create, delete, get, list, opt-out, update) |
-| email | 68 | batch, get, list, list-events, received-raw, retry, send, stats, update; campaigns (cancel, create, delete, duplicate, get, list, list-affected, list-recipients, list-stats, pause, remove-affected, request-review, reschedule, resume, send, stats, unschedule, update, validate); batches (cancel, get, list); domains (create, delete, diagnose, get, list, update, verify); senders (create, delete, get, list, update); received (attachment-url, get, list); templates (create, delete, duplicate, from-library, get, list, list-versions, render, restore-version, test-send, update, usage); threads (delete, get, list, reply); topics (create, delete, get, list, opt-out, update) |
-| automations | 28 | archive, blueprints, cancel-run, cancel-runs, cancel-runs-for-contact, catalog, create, delete, enroll, get, get-run, list, list-runs, list-runs-for-contact, pause, preview-enrollment, publish, publish-preview, resume, retry-failed-runs, retry-run, simulate, skip-wait, stats, unarchive, unpublish, update, validate |
-| contacts | 26 | activity, addresses, bulk-delete, cancel-import, create, delete, export, get, list, list-orders, set-field, set-tags, update; imports (create-upload, get, create, list, refresh-upload, retry, start); segments (list); tags (list, update); topics (list, set, update) |
-| org | 26 | plan-quotes (confirm, create, get); shared-plan (add-workspace, get, list-workspaces, remove-workspace, update-workspace); usage (list); webhooks (create, delete, flush, get, list, list-deliveries, replay-delivery, rotate-secret, test, update); workspace-keys (create); workspaces (close, create, get, list, restore, update) |
-| integrations | 25 | connections (create, delete, delete-data, get, get-catalog, list, list-webhooks, reconcile, release-hold, restore-data, set-credentials, set-signing-key, sync-catalog, sync-webhooks, test, update); deliveries (get, list, replay, replay-all); imports (cancel, create, get, list, start) |
-| segments | 13 | all-contacts, create, delete, get, list, preview, preview-filter, update; members (add, list, remove, update); starters (list) |
-| brand-kits | 12 | accept-import, add-graphic, cancel-import, create, delete, get, get-import, import, list, reset, set-default, update |
-| webhooks | 10 | create, delete, flush, get, list, list-deliveries, replay-delivery, rotate-secret, test, update |
-| contact-fields | 6 | create, delete, get, list, rename, update |
-| contact-tags | 5 | create, delete, get, list, update |
-| jobs | 5 | cancel, download, get, list, retry |
-| library-images | 5 | create, delete, get, list, update |
-| suppressions | 5 | bulk-delete, create, delete, get, list |
-| workspace | 5 | list-activity, remove-image, set-image, update, whoami |
-| branding | 4 | get, remove-logo, set-logo, update |
-| files | 4 | create, delete, get, list |
-| attribution | 3 | report (get); settings (get, update) |
-| events | 3 | emit, emit-batch, list-definitions |
-| api-keys | 2 | list, usage |
-| spend-caps | 2 | get, update |
-| collections | 1 | search |
-| logs | 1 | list |
-| products | 1 | search |
-| usage | 1 | get |
-
-Where the command isn't the MCP tool name with spaces for underscores:
-
-| MCP tool | CLI command |
-|---|---|
-| `email_send_batch` | `unitpost email batch` |
-| `email_list_events` | `unitpost email list-events` |
-| `sms_add_contact` | `unitpost sms add-contact` |
-| `sms_brands_list` | `unitpost sms brands` |
-| `sms_numbers_list` | `unitpost sms numbers` |
-| `sms_brands_create` | `unitpost sms create-brand` |
-| `sms_brands_get` | `unitpost sms get-brand` |
-| `sms_brands_update` | `unitpost sms update-brand` |
-| `sms_brand_documents_list` | `unitpost sms list-brand-documents` |
-| `sms_brand_documents_create` | `unitpost sms add-brand-document` |
-| `sms_brand_documents_get` | `unitpost sms get-brand-document` |
-| `sms_brand_documents_delete` | `unitpost sms remove-brand-document` |
-| `sms_brand_documents_url` | `unitpost sms brand-document-url` |
-| `sms_registrations_request_number` | `unitpost sms registrations request-number` |
-| `sms_numbers_resubmit` | `unitpost sms resubmit-number` |
-| `sms_numbers_get` | `unitpost sms get-number` |
-| `sms_numbers_release` | `unitpost sms release-number` |
-| `sms_join_keywords_list` | `unitpost sms list-join-keywords` |
-| `sms_join_keywords_create` | `unitpost sms add-join-keyword` |
-| `sms_join_keywords_delete` | `unitpost sms remove-join-keyword` |
-| `sms_templates_test_send` | `unitpost sms templates test-send` |
-| `sms_test_destinations_list` | `unitpost sms test-destinations list` |
-| `sms_test_destinations_delete` | `unitpost sms test-destinations delete` |
-| `sms_consent_setups_list` | `unitpost sms consent-setups list` |
-| `sms_billable_resources_list` | `unitpost sms billing list-resources` |
-| `sms_messaging_programs_list` | `unitpost sms messaging-programs list` |
-| `sms_messaging_programs_create` | `unitpost sms messaging-programs create` |
-| `sms_messaging_programs_get` | `unitpost sms messaging-programs get` |
-| `sms_messaging_programs_update` | `unitpost sms messaging-programs update` |
-| `sms_messaging_programs_delete` | `unitpost sms messaging-programs delete` |
-| `sms_messaging_programs_duplicate` | `unitpost sms messaging-programs duplicate` |
-| `sms_campaigns_list_recipients` | `unitpost sms campaigns list-recipients` |
-| `sms_topics_opt_out` | `unitpost sms topics opt-out` |
-| `email_received_attachment_url` | `unitpost email received attachment-url` |
-| `email_received_raw_url` | `unitpost email received-raw` |
-| `contacts_bulk_delete` | `unitpost contacts bulk-delete` |
-| `contacts_set_field` | `unitpost contacts set-field` |
-| `contacts_set_tags` | `unitpost contacts set-tags` |
-| `contacts_get_tags` | `unitpost contacts tags list` |
-| `contacts_update_tags` | `unitpost contacts tags update` |
-| `contact_tags_list` | `unitpost contact-tags list` |
-| `contact_tags_create` | `unitpost contact-tags create` |
-| `contact_tags_get` | `unitpost contact-tags get` |
-| `contact_tags_update` | `unitpost contact-tags update` |
-| `contact_tags_delete` | `unitpost contact-tags delete` |
-| `contact_imports_list` | `unitpost contacts imports list` |
-| `contact_imports_create` | `unitpost contacts imports create` |
-| `contact_imports_get` | `unitpost contacts imports get` |
-| `contact_imports_cancel` | `unitpost contacts cancel-import` |
-| `contact_imports_retry` | `unitpost contacts imports retry` |
-| `contact_imports_upload_create` | `unitpost contacts imports create-upload` |
-| `contact_imports_start` | `unitpost contacts imports start` |
-| `contact_imports_upload_refresh` | `unitpost contacts imports refresh-upload` |
-| `contact_segments_list` | `unitpost contacts segments list` |
-| `contact_orders_list` | `unitpost contacts list-orders` |
-| `contact_fields_list` | `unitpost contact-fields list` |
-| `contact_fields_create` | `unitpost contact-fields create` |
-| `contact_fields_get` | `unitpost contact-fields get` |
-| `contact_fields_update` | `unitpost contact-fields update` |
-| `contact_fields_delete` | `unitpost contact-fields delete` |
-| `contact_fields_rename` | `unitpost contact-fields rename` |
-| `segments_list_members` | `unitpost segments members list` |
-| `segments_add_member` | `unitpost segments members add` |
-| `segments_remove_member` | `unitpost segments members remove` |
-| `segments_update_member` | `unitpost segments members update` |
-| `segments_preview` | `unitpost segments preview-filter` |
-| `segments_get_preview` | `unitpost segments preview` |
-| `segments_all_contacts` | `unitpost segments all-contacts` |
-| `email_topics_opt_out` | `unitpost email topics opt-out` |
-| `contact_topics_list` | `unitpost contacts topics list` |
-| `contact_topics_set` | `unitpost contacts topics set` |
-| `contact_topics_update` | `unitpost contacts topics update` |
-| `sms_consent_request_opt_in` | `unitpost sms consent request-opt-in` |
-| `email_campaigns_list_stats` | `unitpost email campaigns list-stats` |
-| `email_campaigns_list_recipients` | `unitpost email campaigns list-recipients` |
-| `email_campaigns_list_affected` | `unitpost email campaigns list-affected` |
-| `email_campaigns_remove_affected` | `unitpost email campaigns remove-affected` |
-| `email_campaigns_request_review` | `unitpost email campaigns request-review` |
-| `email_templates_test_send` | `unitpost email templates test-send` |
-| `email_templates_from_library` | `unitpost email templates from-library` |
-| `email_templates_list_versions` | `unitpost email templates list-versions` |
-| `email_templates_restore_version` | `unitpost email templates restore-version` |
-| `library_images_list` | `unitpost library-images list` |
-| `library_images_create` | `unitpost library-images create` |
-| `library_images_get` | `unitpost library-images get` |
-| `library_images_update` | `unitpost library-images update` |
-| `library_images_delete` | `unitpost library-images delete` |
-| `branding_set_logo` | `unitpost branding set-logo` |
-| `branding_remove_logo` | `unitpost branding remove-logo` |
-| `activity_list` | `unitpost workspace list-activity` |
-| `api_keys_list` | `unitpost api-keys list` |
-| `api_keys_usage` | `unitpost api-keys usage` |
-| `workspace_set_image` | `unitpost workspace set-image` |
-| `workspace_remove_image` | `unitpost workspace remove-image` |
-| `brand_kits_list` | `unitpost brand-kits list` |
-| `brand_kits_get` | `unitpost brand-kits get` |
-| `brand_kits_create` | `unitpost brand-kits create` |
-| `brand_kits_update` | `unitpost brand-kits update` |
-| `brand_kits_delete` | `unitpost brand-kits delete` |
-| `brand_kits_reset` | `unitpost brand-kits reset` |
-| `brand_kits_set_default` | `unitpost brand-kits set-default` |
-| `brand_kits_add_graphic` | `unitpost brand-kits add-graphic` |
-| `brand_kit_imports_create` | `unitpost brand-kits import` |
-| `brand_kit_imports_get` | `unitpost brand-kits get-import` |
-| `brand_kit_imports_accept` | `unitpost brand-kits accept-import` |
-| `brand_kit_imports_cancel` | `unitpost brand-kits cancel-import` |
-| `webhooks_rotate_secret` | `unitpost webhooks rotate-secret` |
-| `webhooks_list_deliveries` | `unitpost webhooks list-deliveries` |
-| `webhooks_replay_delivery` | `unitpost webhooks replay-delivery` |
-| `integrations_connections_set_signing_key` | `unitpost integrations connections set-signing-key` |
-| `integrations_deliveries_replay_all` | `unitpost integrations deliveries replay-all` |
-| `integrations_connections_set_credentials` | `unitpost integrations connections set-credentials` |
-| `integrations_connections_list_webhooks` | `unitpost integrations connections list-webhooks` |
-| `integrations_connections_sync_webhooks` | `unitpost integrations connections sync-webhooks` |
-| `integrations_connections_get_catalog` | `unitpost integrations connections get-catalog` |
-| `integrations_connections_sync_catalog` | `unitpost integrations connections sync-catalog` |
-| `integrations_connections_delete_data` | `unitpost integrations connections delete-data` |
-| `integrations_connections_restore_data` | `unitpost integrations connections restore-data` |
-| `integrations_connections_release_hold` | `unitpost integrations connections release-hold` |
-| `suppressions_bulk_delete` | `unitpost suppressions bulk-delete` |
-| `events_emit_batch` | `unitpost events emit-batch` |
-| `event_definitions_list` | `unitpost events list-definitions` |
-| `segment_starters_list` | `unitpost segments starters list` |
-| `automations_publish_preview` | `unitpost automations publish-preview` |
-| `automation_runs_list` | `unitpost automations list-runs` |
-| `automation_runs_enroll` | `unitpost automations enroll` |
-| `automation_runs_get` | `unitpost automations get-run` |
-| `automation_runs_cancel` | `unitpost automations cancel-run` |
-| `automation_runs_skip_wait` | `unitpost automations skip-wait` |
-| `automation_runs_retry` | `unitpost automations retry-run` |
-| `automation_runs_retry_failed` | `unitpost automations retry-failed-runs` |
-| `automation_runs_cancel_live` | `unitpost automations cancel-runs` |
-| `automation_runs_for_contact` | `unitpost automations list-runs-for-contact` |
-| `automation_runs_cancel_for_contact` | `unitpost automations cancel-runs-for-contact` |
-| `automation_runs_enroll_preview` | `unitpost automations preview-enrollment` |
-| `spend_caps_get` | `unitpost spend-caps get` |
-| `spend_caps_update` | `unitpost spend-caps update` |
-| `organization_workspaces_list` | `unitpost org workspaces list` |
-| `organization_workspaces_create` | `unitpost org workspaces create` |
-| `organization_workspaces_get` | `unitpost org workspaces get` |
-| `organization_workspaces_update` | `unitpost org workspaces update` |
-| `organization_workspaces_close` | `unitpost org workspaces close` |
-| `organization_workspaces_restore` | `unitpost org workspaces restore` |
-| `organization_workspace_keys_create` | `unitpost org workspace-keys create` |
-| `organization_webhooks_list` | `unitpost org webhooks list` |
-| `organization_webhooks_create` | `unitpost org webhooks create` |
-| `organization_webhooks_get` | `unitpost org webhooks get` |
-| `organization_webhooks_update` | `unitpost org webhooks update` |
-| `organization_webhooks_delete` | `unitpost org webhooks delete` |
-| `organization_webhooks_rotate_secret` | `unitpost org webhooks rotate-secret` |
-| `organization_webhooks_test` | `unitpost org webhooks test` |
-| `organization_webhooks_list_deliveries` | `unitpost org webhooks list-deliveries` |
-| `organization_webhooks_replay_delivery` | `unitpost org webhooks replay-delivery` |
-| `organization_webhooks_flush` | `unitpost org webhooks flush` |
-| `organization_usage_list` | `unitpost org usage list` |
-| `organization_plan_quotes_create` | `unitpost org plan-quotes create` |
-| `organization_plan_quotes_get` | `unitpost org plan-quotes get` |
-| `organization_plan_quotes_confirm` | `unitpost org plan-quotes confirm` |
-| `organization_shared_plan_get` | `unitpost org shared-plan get` |
-| `organization_shared_plan_list_workspaces` | `unitpost org shared-plan list-workspaces` |
-| `organization_shared_plan_add_workspace` | `unitpost org shared-plan add-workspace` |
-| `organization_shared_plan_update_workspace` | `unitpost org shared-plan update-workspace` |
-| `organization_shared_plan_remove_workspace` | `unitpost org shared-plan remove-workspace` |
-<!-- /generated:cli-command-map -->
+`unitpost --help` lists the resources, `unitpost <resource>` its commands
+(verbs nested the same way: `unitpost email campaigns send`), and
+`unitpost <command> --help` the flags, all generated from the spec the MCP
+tools come from. Read them there rather than guess.
 
 Plus the CLI's own utilities (these are about the CLI, not the API):
 `unitpost login`, `logout`, `whoami`, `doctor`, `open`, `completion`, and
@@ -2481,15 +1865,20 @@ ambient one:
 3. The saved credential for the active (or `--profile <name>`) profile.
 
 `unitpost login` runs OAuth 2.1 + PKCE against the same authorization server
-the MCP server uses and asks for every permission the CLI's commands use (the
-same set as MCP); the user can untick any of them on the approval page. Don't
-pass `--scope` unless the user asks for a narrower sign-in. The token goes to
+the MCP server uses and asks for every permission the CLI's commands use except
+six off by default (`branding:write`, `integrations:manage`, `apikeys:read`,
+`activity:read`, and the money ones `sms:purchase`, `spend_caps:write`); the
+user can untick any of them on the approval page. Don't pass `--scope` unless
+the user asks for a narrower sign-in: it replaces the sign-in with just what it
+names, and one that would drop permissions needs `--replace`. The token goes to
 the OS secret store (macOS Keychain, Secret Service on Linux, DPAPI on Windows; a `0600` file where there is none) and refreshes automatically.
 `--no-browser` prints the URL for an SSH session; after approving, the user
 pastes the `http://127.0.0.1:…/callback` address their browser lands on back
 into that terminal. A sign-in keeps the permissions it was approved with: a
-`403 insufficient_scope` from an OAuth sign-in means run `unitpost login` again
-with that permission ticked (`unitpost whoami` lists what it lacks). The user
+`403 insufficient_scope` from an OAuth sign-in names the missing permission and
+the command that adds it, `unitpost login --add-scope <permission>` (CLI 0.9 or
+later). It keeps what the sign-in has and shows the new one ticked; the two
+money ones still need the user's tick. `unitpost whoami` lists what it lacks. The user
 sees and revokes CLI and MCP sign-ins in Settings → Connected apps. Several workspaces coexist as profiles
 (`unitpost auth list|switch|rename|remove`), which is normal for anyone with a
 staging workspace. `unitpost whoami` reports the source, workspace, scopes and
@@ -2587,21 +1976,8 @@ Some steps aren't on the API, MCP, SDKs or CLI, on purpose or not yet. When
 the user asks for one, tell them where to do it instead of trying tools. The
 MCP server's instructions name the same places, and its
 `unitpost://guides/agent-rules` resource carries the full list.
+Read that list there: it names each step's place in the dashboard and what the API can do instead.
 
-<!-- generated:dashboard-only (packages/contracts dashboard-only.ts via tools/sdk-codegen; do not edit) -->
-| To | Where in the dashboard | Note |
-|---|---|---|
-| Create, list or revoke API keys (an SMTP password is an API key) | API Keys (Settings → SMTP makes a send-only one) | a workspace key can never create or revoke keys; an organization key mints keys for the workspaces it manages (`organization_workspace_keys_create` on an organization-key connection) |
-| Invite teammates, change their permissions, transfer ownership | Settings → Team | team changes need a signed-in owner or admin |
-| Change plan, payment method or billing details; see invoices | Settings → Billing | `usage_get` reads the current period's usage |
-| Edit the workspace's default marketing footer | Settings → Unsubscribe and footer | the default footer is built from the branding: `branding_update` sets the company name, postal address, colors and footer labels (with `branding:write`); or put your own footer in the template: a visible Unsubscribe link or button replaces ours (`unitpost_footer: "auto"`), or HTML with a link to `{{unsubscribe_url}}` and `unitpost_footer: "own"` (ADR-0269) |
-| See or revoke the CLI and MCP sign-ins | Settings → Connected apps | `unitpost logout` ends the CLI's own sign-in |
-| Import contacts, templates and settings from another email provider | Settings → Migration | it needs the other provider's API key |
-| Request an alphanumeric Sender ID, or retry a Sender ID or a Canadian local number | SMS → Numbers | country forms and their documents (the documents themselves are on the API: `sms_brand_documents_create`); the rest of SMS setup is on the API: ordering (`sms_quotes_create`, show the user the price, then `sms_quotes_confirm` once they agree), resubmitting what carriers sent back (`sms_registrations_resubmit`, `sms_numbers_resubmit`) and giving things up (`sms_numbers_release`, `sms_registrations_remove`, `sms_registrations_replace`: ask the user first, they can't be undone) |
-| Add a phone number that test SMS can go to | SMS → Senders → Testing | the number confirms with a code sent to it; `sms_test_destinations_list` lists the verified ones |
-| Turn SMS link tracking on or off for the workspace, choose its link domain, or set SMS link tagging (UTM parameters) for all texts or one number | SMS → Senders → Link tracking | `click_tracking` on `sms_send` and on SMS campaigns overrides the tracking default for one text or campaign, and `link_tagging` on an SMS campaign its UTM parameters |
-| Let API keys and agents delete a connected store's data | Settings → Integrations → Shopify | the store's "Allow API keys and agents to delete store data" switch, off by default; while it is off `integrations_connections_delete_data` is a 403, and the store's page in the dashboard can still delete |
-<!-- /generated:dashboard-only -->
 
 ## Safety rules — READ BEFORE ACTING
 
