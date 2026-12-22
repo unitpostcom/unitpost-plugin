@@ -201,7 +201,7 @@ address), `img_` (library image; a template uses its `path`, `/img/…`), `job_`
 `org_` (the organization your workspace belongs to, `GET /whoami`), `pq_` (an
 organization's plan quote for one of its workspaces),
 `rlog_` (an API request-log row, `GET /logs`), `file_` (a file handed to the API for one purpose, `POST /files`; operations take it as `file_id`).
-A connected store is `intc_`, a delivery it sent is `intd_`, an import of its customers is `inti_` and a held mass change is `inth_`.
+A connected store is `intc_`, a delivery it sent is `intd_`, an import of its customers is `inti_` and a held mass change is `inth_`. One order and the message credited with it is `attr_`.
 Pass ids back
 exactly as returned. Many single-resource contact/suppression endpoints also
 accept a plain **email address** in place of the id.
@@ -956,7 +956,10 @@ recent campaigns (`email_campaigns_list`), and, with the `domains` toolset,
    goes to the whole segment again, including people the first run reached,
    so exclude them (`excluded_contact_ids`) or confirm with the user.
 8. Read the results: `email_campaigns_stats` for one campaign,
-   `email_campaigns_list_stats` (`ids`, up to 100) to compare several. A rate
+   `email_campaigns_list_stats` (`ids`, up to 100; more is a 422 that read
+   nothing, so ask in pages of 100) to compare several. SMS campaigns have the
+   same pair: `sms_campaigns_stats` and `sms_campaigns_list_stats` (sent,
+   delivered, failed, skipped, tapped links, segments billed, `revenue`). A rate
    is `null` until there is something to measure, and open and click rates are
    `null` when that tracking was off: say so, never report 0%. Before a send,
    `email_campaigns_list_recipients` shows who it would reach, member by member
@@ -1498,7 +1501,8 @@ list, and in the `workspace` toolset. The CLI has them under
 `integrations:manage`) returns the connection (`intc_…`) with its
 `webhook_url` and `setup.topics`. Each call makes a new connection, so check
 `integrations_connections_list` first and reuse the store's connection if it
-has one. Then ask the person for the store's Shopify plan; it decides the way:
+has one, and pass an `idempotency_key` (REST: `Idempotency-Key`) so a retried
+call returns the first connection instead of a second. Then ask the person for the store's Shopify plan; it decides the way:
 
 - **Grow and higher (and development stores): app credentials.** The store's
   own Shopify app, with `read_customers`, `read_orders` and protected customer
@@ -1556,7 +1560,7 @@ arrived. `integrations_connections_update` with
 `sync` switches what syncs (`customers`, `orders`, `checkouts`, `consent`): a
 switched-off group's deliveries are logged and ignored.
 
-**Revenue attribution.** A store's orders count as revenue earned by your messages while its `revenue_tracking` is on (the default; `integrations_connections_update` switches it). `attribution_settings_get`, `attribution_settings_update` (a change recomputes the last 90 days as a job) and `attribution_report_get` describe the credit windows, custom conversions and the report.
+**Revenue attribution.** A store's orders count as revenue earned by your messages while its `revenue_tracking` is on (the default; `integrations_connections_update` switches it). `attribution_settings_get`, `attribution_settings_update` (a change recomputes the last 90 days as a job) and `attribution_report_get` describe the credit windows, custom conversions and the report; `attributions_list` and `attributions_get` read the orders behind it, each with the message credited.
 
 **Segments by what people bought.** Unitpost keeps each store's products and
 collections (`integrations_connections_get_catalog`; `_sync_catalog` reads
