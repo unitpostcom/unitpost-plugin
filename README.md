@@ -59,6 +59,7 @@ Your client asks before any send tool runs.
 - `.mcp.json` / `mcp.json` — the remote MCP server `https://mcp.unitpost.com/mcp`
   (`.mcp.json` for Claude Code, `mcp.json` in the Agent Plugins format)
 - `skills/unitpost/SKILL.md` — when to use Unitpost and the send-safety rules
+- `skills/unitpost/references/` — one Markdown file per topic, read when a task needs it
 - `plugin.json` (Agent Plugins), `.claude-plugin/`, `.cursor-plugin/`, `gemini-extension.json` — manifests
 - `assets/` — the Unitpost logo; a copy in `.claude-plugin/` is the Claude directory listing icon
 
@@ -111,7 +112,7 @@ install it.
 ## Where this comes from
 
 This repository is generated. Unitpost's CI publishes it from our main
-repository on every release, with a freshly built `skills/unitpost/SKILL.md`
+repository on every release, with a freshly built `skills/unitpost/`
 so the skill matches the live API. Each sync is a normal commit on top of
 the previous one, so any commit SHA pinned by a marketplace stays reachable.
 Pull requests here are overwritten by the next sync — email
