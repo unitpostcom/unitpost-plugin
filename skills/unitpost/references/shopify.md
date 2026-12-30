@@ -36,11 +36,19 @@ Reference: [Integrations](https://www.unitpost.com/docs/platform/integrations).
 
 | | Grow and higher, and development stores | Basic and Starter |
 |---|---|---|
-| **Way** | App credentials: the store's own Shopify app, with `read_customers`, `read_orders` and protected customer data | The store admin's webhooks |
-| **The person does** | Creates the app | Shopify admin → Settings → Notifications → Webhooks → Create webhook, once per topic in `setup.topics`, format JSON, the newest API version, the connection's `webhook_url`. Give them the URL and the topics |
+| **Way** | App credentials: the store's own Shopify app, with the read-only scopes `read_customers`, `read_orders`, `read_all_orders` and `read_products`, and protected customer data | The store admin's webhooks |
+| **The person does** | Creates the app at dev.shopify.com, in the organization that owns the store | Shopify admin → Settings → Notifications → Webhooks → Create webhook, once per topic in `setup.topics`, format JSON, the newest API version, the connection's `webhook_url`. Give them the URL and the topics |
 | **Save the secret** | Client ID and client secret with `integrations_connections_set_credentials` (REST `PUT /integrations/connections/{id}/credentials`) | The key shown under that webhook list with `integrations_connections_set_signing_key` (a `409` for a store connected with app credentials) |
 | **Unitpost then** | Checks them (a token, the store, its plan, the app's scopes) before saving anything: a refusal is `422 integration_credentials_refused` and the message says why. Subscribes the webhooks itself, checks the store every 6 hours and re-creates a webhook Shopify deleted | Verifies each delivery with the key |
 | **Customer import** | Yes | No: export a CSV and import it as contacts |
+
+Only `read_customers` and `read_orders` are required. `read_all_orders` lets the order import
+read 24 months instead of 60 days, and `read_products` lets segments use products and
+collections. An app without them can add them later: a new version with the scope at
+dev.shopify.com, released, the update approved in the Shopify admin, then
+`integrations_connections_sync_webhooks`. If Shopify calls `read_all_orders` invalid, the app
+is likely in a Partner organization, which has to request it: leave it out and the import
+reads 60 days.
 
 With app credentials, `integrations_connections_list_webhooks` shows each topic
 (`active`, `missing`, `failed`, `unchecked`) and `integrations_connections_sync_webhooks`

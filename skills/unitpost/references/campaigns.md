@@ -124,6 +124,12 @@ stays 0 until it starts.
   data) and nobody was picked yet. Fix it with `segments_update` first, or resume
   answers `409 SEGMENT_UNAVAILABLE`. A
   campaign that waits on a slow provider or on us stays `sending` and goes on alone.
+- **"Why is it slow?"** `delays` on `email_campaigns_get` and `email_campaigns_stats`
+  lists the mail providers that asked us to slow down: `slower` or `waiting`, how many
+  `recipients` wait there, and `next_try_at`. Everyone else gets it at full speed. Tell
+  the user it goes on by itself. Don't cancel, duplicate or send again for it. After 24
+  hours without an answer we stop trying there: those people are in `failed_count`, and
+  a follow-up campaign reaches them.
 - **Follow or change the parts.** Between parts `status` stays `sending` and `hold`
   says when the next one starts. `email_campaigns_list_parts` lists them, each with
   its own opens, clicks, unsubscribes and bounces (`stats`).

@@ -236,18 +236,25 @@ no other country is two-way today, so never promise replies elsewhere.
   and approved it, and [Send safely](#send-safely) applies to every answer.
 
 ```ts
-import { Unitpost, verifyWebhook } from "unitpost";
+import { Unitpost, verifyWebhook, webhookEvents } from "unitpost";
 
 const unitpost = new Unitpost(); // reads UNITPOST_API_KEY
 
 export async function onWebhook(rawBody: string, headers: Record<string, string>) {
-  const event = verifyWebhook<{ type: string; data: { from: string; body: string; keyword: string | null; auto_replied: boolean } }>({
+  const body = verifyWebhook({
     payload: rawBody, // the RAW body
     secret: webhookSecret, // the endpoint's `whsec_…` signing secret, from your secret store
     headers,
   });
-  if (event.type !== "sms.received") return;
-  const text = event.data;
+  // One event, or several in a batch.
+  for (const event of webhookEvents<{ type: string; data: Text }>(body)) {
+    if (event.type === "sms.received") await answerText(event.data);
+  }
+}
+
+type Text = { from: string; body: string; keyword: string | null; auto_replied: boolean };
+
+async function answerText(text: Text) {
   if (text.keyword === "OPT_OUT" || text.auto_replied) return;
 
   const { data: history } = await unitpost.sms.list({ participant: text.from, limit: 20 });

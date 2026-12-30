@@ -10,10 +10,12 @@ click, a received email, a new contact.
    (`verifyWebhook` in Node), and the svix and Standard Webhooks libraries accept
    the secret as it is. Code in each language:
    [Verifying signatures](https://www.unitpost.com/docs/webhooks#wh-verify).
-3. Answer with a 2xx within 10 seconds, once the event is stored, and do the slow
-   work afterwards. Skip a `svix-id` you have already handled: a retry or a
-   replay reuses it.
-4. `webhooks_test` sends a signed sample. `webhooks_list_deliveries` shows what
+3. Read the events with the SDK's list helper (`webhookEvents` in Node): a new
+   endpoint gets several in one request, see Batches below.
+4. Answer with a 2xx within 10 seconds, once they are stored, and do the slow
+   work afterwards. Skip an `event_id` you have already handled: a retry or a
+   replay carries the same one.
+5. `webhooks_test` sends a signed sample. `webhooks_list_deliveries` shows what
    was sent and what the endpoint answered.
 
 **Event names** are `category.event` (`email.delivered`, `email.bounced`,
@@ -40,4 +42,4 @@ One endpoint receives at most 30 deliveries a second by default, 108,000 an hour
 ## Batches
 
 <!-- delivery-pace.ts WEBHOOK_BATCH_FACT + WEBHOOK_BATCH_GUIDANCE; skill-parity.test.ts holds it equal -->
-A batched endpoint (`batched: true`) receives its events as `{ "batch_id", "events": [...] }`: up to 100 events and 512 KB in one signed request, each element the body a single-event request carries plus `delivery_id`. An event larger than that goes alone. One answer covers every event of the request: a 2xx delivers them all, a 400, 401, 403, 404, 410 or 422 fails them all, anything else retries them. A retry is a new request with a new `batch_id` (the `svix-id` header) and may carry other events, so the id that identifies an event is its `event_id`. `batched` is set when the endpoint is created and does not change. For a batched endpoint, verify the signature over the raw body, answer 2xx as soon as the request is stored, and process `events` after: a request has 10 seconds. Dedupe on each event's `event_id`, never on `batch_id`. Don't answer 4xx for one bad event: that fails every event of the request.
+A batched endpoint (`batched: true`) receives its events as `{ "batch_id", "events": [...] }`: up to 100 events and 512 KB in one signed request, each element the body a single-event request carries plus `delivery_id`. An event larger than that goes alone. One answer covers every event of the request: a 2xx delivers them all, a 400, 401, 403, 404, 410 or 422 fails them all, anything else retries them. A retry is a new request with a new `batch_id` (the `svix-id` header) and may carry other events, so the id that identifies an event is its `event_id`. `batched` is set when the endpoint is created and does not change. A new endpoint is batched unless its create call says `batched: false`. Code that reads one event from the body loses every event of a batch and still answers 200, so loop over the SDK helper's list (`webhookEvents`, `webhook_events`), which reads both formats. For a batched endpoint, verify the signature over the raw body, answer 2xx as soon as the request is stored, and process `events` after: a request has 10 seconds. Dedupe on each event's `event_id`, never on `batch_id`. Don't answer 4xx for one bad event: that fails every event of the request.

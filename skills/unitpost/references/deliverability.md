@@ -30,7 +30,10 @@ Contents: [What nobody can see](#what-nobody-can-see) · [Read the numbers](#rea
 Read before you advise. Start with `email_deliverability_get` (CLI
 `unitpost email deliverability get`; in beta, so fields may be added). For one sending domain it
 has the score and its parts, what to do first (`todos`), each mail provider, the last 30 days,
-the safe amount for today and the warmup.
+the safe amount for today and the warmup. `sending` says whether the workspace can send right now:
+if `marketing` or `transactional` is `paused` or `under_review`, start with that, give the `reason`,
+and say who can start it again (`resume`: `self_serve` is the user, in the dashboard under
+Deliverability). `waiting_providers` are mail providers where a campaign sent now would wait.
 
 Without it, or for another period, these four calls:
 
@@ -46,6 +49,7 @@ Then, only if a number is bad:
 - **Bounces:** `email_list` with `status: "bounced"`, then `email_list_events` on a few of them.
   `diagnostic_code` is the mail server's own answer. Group what you see by the part after the `@`:
   one provider, or all of them?
+- **A slow campaign:** `delays` in `email_campaigns_stats` names the providers it waits for.
 - **A paused campaign:** `email_campaigns_get` has `pause_reason`; `email_campaigns_list_affected`
   has the addresses.
 - **Who is blocked, and why:** `suppressions_list`. Whom marketing skips by a rule:
@@ -98,6 +102,9 @@ away, and hiding it fixes nothing, so offer that only when the user asks: PATCH
 `unitpost email deliverability todos update`). It comes back on its `hidden_until` day if it is
 still there.
 
+`free_checks_off` has no API call: a person turns the free address checks on in the dashboard, under
+Settings → General. Until then the score stops at 80.
+
 If nothing is wrong, say so in one line. Don't invent work.
 
 ## Whom marketing leaves out
@@ -115,6 +122,9 @@ To change it, `email_deliverability_leave_out_update`
 1. Send the change with `dry_run: true`. It saves nothing and answers with the numbers and `warnings`.
 2. Tell the user how many people it leaves out, in words, with any warning.
 3. After a yes, send the same body without `dry_run`.
+
+A `422` that says the free address checks are off: `typo`, `temporary` and `shared` go by those
+checks. A person turns them on in the dashboard, under Settings → General.
 
 "Only recent openers at Outlook.com for two weeks":
 
